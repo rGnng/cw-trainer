@@ -12,9 +12,10 @@ This fork adapts [spasutto’s CW Trainer](https://github.com/spasutto/cw-traine
 
 ## Practice on a phone
 
-- Choose a lesson and tap **Play**. Tap the answer field and type what you hear using your device’s keyboard.
-- In Koch mode, open **Practice settings** to adjust groups and spacing, or select **Play my own text**. Tap the gear in the upper right to adjust audio settings. The default tone is 345 Hz.
-- Each box represents one word or group. Pale boxes are upcoming, gold marks the current word, and solid teal marks completed words.
+- Tap the lesson name below the speed controls to choose a lesson. Tap it again to collapse the dropdown, then tap **Play**. Tap the answer field and type what you hear using your device’s keyboard.
+- Tap **−** or **+** to change speed. In Koch mode, open the lesson dropdown to adjust group length, group count, and word spacing. Tap the value itself to type a number or select a length.
+- Tap the gear in the upper right for audio settings. The default tone is 345 Hz. To hear your own text, enter it in **Text to Morse test** and tap **Play**. This pauses practice and keeps your answers intact.
+- Each box represents one word or group. Simple phrases and Free Text hide the boxes. Pale boxes are upcoming, gold marks the current word, and solid teal marks completed words.
 - Tap the center button to play or pause. Previous replays the gap before the word so you have time to listen. Next jumps straight to the next word. Double-tap or hold the previous button to return to the beginning. Skipping keeps playback paused if you paused it first.
 - Tap **Check answers** to see your score. Tap a group in the results to hear it again.
 - When using the hosted page, open the gear menu and select **Save CW Trainer for offline use**. Include *Oliver Twist* if you want Free Text offline.
@@ -23,7 +24,7 @@ This fork adapts [spasutto’s CW Trainer](https://github.com/spasutto/cw-traine
 
 Choose a practice set and copy the groups you hear. Try 20–25 WPM with an effective speed of 10 WPM. To slow down the exercise, lower **Eff. WPM** or increase **Extra word spacing** in seconds.
 
-**Letters** is the default. You can also choose Numbers, Symbols, Custom, Prosigns, Callsigns, Simple phrases, QSO or Free Text. Use **Custom** to pick your own characters. Free Text uses excerpts from [Oliver Twist](https://www.gutenberg.org/ebooks/730) by Charles Dickens.
+**Letters** is the default. You can also choose Numbers, Symbols, Custom, Prosigns, Callsigns, Simple phrases or Free Text. Use **Custom** to pick your own characters. Free Text uses excerpts from [Oliver Twist](https://www.gutenberg.org/ebooks/730) by Charles Dickens.
 
 ### Simple mode
 

@@ -11,50 +11,6 @@ const SYMBOLS = "/+=.,\"$'()[]-:;@_!?¶&";
 //https://www.qsl.net/ae0q/prosign.htm  https://m0juw.co.uk/prosigns-in-morse-code/  https://www.radioqth.net/morsecode https://www.kent-engineers.com/prosigns.htm
 // https://www.kb6nu.com/cw-geeks-no-nonsense-guide-to-having-fun-with-morse-code-prosigns/
 const PROSIGNS = ['{AR}', '{AS}', '{BK}', '{BT}', '{CL}', '{CT}', '{KN}', '{SK}', '{SN}', '{VA}', '{VE}', '{EEEEEEEE}'];
-const QSOs = [
-  //http://lidscw.org/resources/cq-qso-template
-  'CQ CQ %TYPQSO% DE %IND1% %IND1% %IND1% PSE K',
-  '%IND1% DE %IND2% %IND2% %IND2% {KN}',
-  '%IND2% DE %IND1% = %GREET% ES TNX FER CALL = UR RST %RST1% %RST1% = NAME IS %NAME1% %NAME1% QTH %QTH1% %QTH1% = HW? {AR} %IND2% DE %IND1% {KN}',
-  '%IND1% DE %IND2% = %GREET% %NAME1% TNX FB RPT UR RST %RST2% %RST2% = OP %NAME2% %NAME2% ES QTH %QTH2% %QTH2% = HW? {AR} %IND1% DE %IND2% {KN}',
-  '%IND2% DE %IND1% = R TNX RPT ES INFO %NAME2% = RIG IS FTDX1200 PWR 100W ANT IS YAGI = WX IS SUNNY ES WARM 100F = HW? {AR} %IND2% DE %IND1% {KN}',
-  '%IND1% DE %IND2% = RIG IS FT817 5W ES ANT IS DIPOLE = WX IS WET AND COLD {AR} %IND1% DE %IND2% {KN}',
-  '%IND2% DE %IND1% = MNI TNX INFO ES FB QSO = PSE QSL VIA BURO = 73 ES CUAGN {AR} %IND2% DE %IND1% {SK}',
-  '%IND1% DE %IND2% = FB %NAME1% TNX FER NICE QSO 73 ES BCNU {AR} %IND1% DE %IND2% {SK}',
-  //https://morsecode.ninja/files/Sample-Rag-Chew-QSO-v10.pdf
-  'CQ %TYPQSO% de %IND1% %IND1% K',
-  '%IND1% de %IND2% %IND2% K',
-  '%IND2% DE %IND1% = %GREET% ES TNX FER THE CALL = UR RST IS %RST1% %RST1% = NAME HR %NAME1% %NAME1% MY QTH IS %QTH1% %QTH1% = HW CPY? %IND2% DE %IND1% {KN}',
-  '%IND1% DE %IND2% R %GREET% %NAME1% TNX FB RPT = RST %RST2% %RST2% = OP HR %NAME2% %NAME2% ES QTH %QTH2% %QTH2% = HW? %IND1% DE %IND2% K',
-  '{BK} NAME? NAME? {BK}',
-  '{BK} %NAME2% %NAME2% HW? {BK}',
-  '%IND2% DE %IND1% = R R R TNX FER THE RPT ES INFO %NAME2% = MY RIG HR IS KX3 RUNS 100W WID AMP ES ANT IS A 4 ELE YAGI UP 76 FT = WX IS WET AND CO0L 45F = HW NW? %IND2% DE %IND1% K',
-  '%IND1% DE %IND2% SOLID COPY %NAME1% = RIG ELECRAFT K3S RUNS KW ANT IS LOOP AT 65 FT = WX SUNNY ES WARM 88F = AGE 70 HAM FOR 40 YEARS = SO HW? %IND1% DE %IND2% {KN}',
-  '%IND2% DE %IND1% = FB COPY %NAME2% WID QSB = AGE HR IS 50 ES BN A HAM FER 6 YRS = RECENTLY RETIRED BUT NW BACK TO WORK AS CERTIFIED TOWER MONKEY = %IND2% DE %IND1% K',
-  '%IND1% DE %IND2% FB %NAME1% = RECENTLY RETIRED NURSE ANESTHETIST = LIVING THE DREAM = HW? %IND1% DE %IND2% K',
-  '%IND2% DE %IND1% FB %NAME2% = GUD CPY WID MORE QSB HR = TNX FER THE INFO ES QSO = PSE QSL VIA LOTW = 73 ES HPE 2 CU AGN {SK} %IND2% DE %IND1% K',
-  '%IND1% DE %IND2% = FB %NAME1% WL QSL LOTW ES TNX QSO GD 73 {AR} {SK} %IND1% DE %IND2% E E',
-  //http://naqcc.info/cw_qsos.html
-  '%IND1% DE %IND2% %GREET% TNX CALL UR %RST1% %RST1% IN %QTH1% %QTH1% NAME IS %NAME1% %NAME1% HW? {AR} %IND1% DE %IND2% K',
-  '%IND2% DE %IND1% %GREET% %NAME1% UR %RST2% %RST2% IN %QTH2% %QTH2% NAME IS %NAME2% %NAME2% HW? {AR} %IND2% DE %IND1% {KN}',
-  '%IND1% DE %IND2% R FB %NAME2% NICE TO MEET YOU {BT} THE RIG HR IS A KNWD TS-570D AT QRP 5W TO AN ATTIC RANDOM WIRE {BT} THE WX LITE SNOW ES 33 DEGREES HW? {AR} %IND1% DE %IND2% {KN}',
-  '%IND2% DE %IND1% R FB ON ALL %NAME1% {BT} THE XYL SAYS SUPPER IS READY SO I MUST GO {BT} TNX QSO HPE CUL 73 %GREET% {SK} %IND2% DE %IND1% K',
-  '%IND1% DE %IND2% OK %NAME2% WONT HOLD YOU TNX QSO HPE CUAGN VY 73 %GREET% {SK} %IND1% DE %IND2% E E',
-  //http://www.iv3ynb.altervista.org/samplecode.htm
-  '%IND2% DE %IND1% %GREET% DR %GENRE2% ES TNX FER CALL UR RST RST RST IS %RST1% %RST1% FB MY QTH QTH IS %QTH1% %QTH1% MY NAME NAME IS %NAME1% %NAME1% HW ? %IND2% DE %IND1% {KN}',
-  '%IND1% DE %IND2% R R %GREET% DR %NAME1% ES TNX FER RST UR RST RST RST IS 599 599 5NN FB MY QTH QTH QTH IS %QTH2% %QTH2% %QTH2% MY NAME IS %NAME2% %NAME2% %NAME2% HW ? %IND1% DE %IND2% {KN}',
-  '%IND2% DE %IND1% FB DR %NAME2% IN %QTH2% HR RTX IS TS50 TS50 PWR IS %PWR1%W %PWR1%W ANT IS VERT VERT WX WX IS CLOUDY CLOUDY TEMP 15C = NW QRU QRU TNX FER NICE QSO = PSE QSL MY QSL SURE VIA BURO 73 73 ES CUAGN CIAO %IND2% DE %IND1% {SK} {SK}  I',
-  '%IND1% DE %IND2% R R OK DR %NAME1% FB HR RTX IS YAESU FT920 FT920 ANT IS DIPOLE DIPOLE WX WX FINE TEMP 30C TNX FER FB QSO QSL OK OK 73 73 GL GB %IND1% DE %IND2% {SK} {SK} I',
-  //https://qrp-labs.com/qcx/cwqso.html
-  '%IND1% DE %IND2% %IND2% KN',
-  '%IND2% DE %IND1% / %GREET% TNX FER CALL / UR RST %RST1% %RST1% / OP %NAME1% %NAME1% ES QTH %QTH1% %QTH1% / HW? %IND2% DE %IND1% {KN}',
-  '%IND1% DE %IND2% / %GREET% DR %GENRE1% %NAME1% TNX FER FB RPRT / UR RST IS %RST2% %RST2% ALSO / NAME IS %NAME2% %NAME2% QTH %QTH2% %QTH2% / OK? %IND1% DE %IND2% {KN}',
-  '%IND2% DE %IND1% / TNX DR %GENRE2% %NAME2% FER RPRT ES FB QSO / QSL SURE VIA BURO / NW 73 ES GL GB 73 TU / %IND2% DE %IND1% {KN}',
-  '%IND1% DE %IND2% / OK DR %NAME1% TNX FOR NICE QSO / MY QSL OK VIA BURO / 73 ES BEST DX TU / %IND1% DE %IND2% {VA} E E',
-  '73 TU {VA} E E',
-  // divers
-  'EN EN TU UR %RST1% %RST1% OR BK', // OR == Oregon
-  ];
 const SIMPLEPHRASES = [
     ['MY', 'THE', 'THIS', 'UR', 'A', 'SOME', 'HIS', 'HER', 'ITS', 'OUR', 'THEIR'],
     ['OLD', 'RED', 'NEW', 'BLUE', 'YELLOW', 'USED', 'BIG', 'BROKEN', 'NOISY', 'BROWN', 'SMALL', 'WIDE'],
@@ -68,7 +24,6 @@ const LSN_CUSTOM = 44;
 const LSN_PROSIGNS = 45;
 const LSN_CALLSIGNS = 46;
 const LSN_SIMPLE_PHRASES = 47;
-const LSN_QSO = 48;
 const LSN_FREE_TEXT = 49;
 const MAX_GROUP_LEN = 11;
 const prosignsmap = new Map();
@@ -79,7 +34,6 @@ var cw_options = {
   grouplen : 5,
   groupsnb : 10,
   simple_mode : false,
-  freelisten: false,
   wrand: true,
   wpm : 25,
   eff : 17,
@@ -167,44 +121,12 @@ function irand(start, end) {
   }
   return Math.floor(Math.random()*(++end-start))+start;
 }
-function generateQTH(excepted=null) {
-  const cities = ['NEW YORK', 'GRENOBLE', 'LAX', 'HAMBURG', 'BANGOR', 'ALGER', 'AMSTERDAM', 'BINGHAMTON',
-  'BOTKYRKA', 'BUCHAREST', 'PALERMO', 'DRUMMONDVILLE', 'KRAKOW', 'LIMERICK', 'MANCHESTER', 'VILA VERDE', 'MELTON',
-  'BARAKALDO', 'CARTAGENA', 'DRAMMEN', 'PARIS', 'BOMOMANI', 'MANIPAL', 'ALBANY', 'KITTANNING', 'DALYAN', 'THESSALONIKI'];
-  let qth = null;
-  do {
-    qth = cities[irand(cities.length-1)];
-  }
-  while (qth == excepted);
-  return qth;
-}
-function generateRandomFirstname(excepted=null) {
-  const fnames = ['M:STEVE', 'F:JANE', 'M:JOHN', 'M:ROY', 'M:MARTIN', 'M:SYLVAIN', 'M:PABLO', 'M:HENRY', 'M:FELIPE', 'F:LUCILLE', 'F:MARIA', 'M:JUAN', 'M:ROBERT', 'M:WILLIAM', 'F:CHARLEEN', 'M:PETE', 'M:HANS', 'M:GEORGE'];
-  let fname = null;
-  do {
-    fname = fnames[irand(fnames.length-1)];
-  }
-  while (fname.endsWith(excepted));
-  return {'name':fname.substring(2), 'genre':fname[0]};
-}
-function generateRandomCallsign(excepted=null) {
-  let rndchar = () => ALPHA.charAt(irand(ALPHA.length-1));
-  let cs = null;
-  do {
-    cs = rndchar()+(Math.random()>0.98 ?rndchar():'')+irand(1, 9)+rndchar()+rndchar()+(Math.random()>0.1?rndchar():'')+(Math.random()>0.95 ?'/'+(Math.random()>=0.5?'P':'M'):'');
-  }
-  while (cs.split('/')[0] == (excepted??'').split('/')[0]);
-  return cs;
-}
-function generateRandomRST() {
-  let r = irand(4, 5);
-  let s = irand(6, 9);
-  let t = 9;
-  if (s == 9 && Math.random()>0.6) s = t = 'N';
-  else t = Math.random()>0.8 ? 8 : 9;
-  if (s < 8) r = 4;
-  if (r == 5 && s == 'N' && Math.random()>0.8) r = 'E';
-  return ''+r+s+t;
+function generateRandomCallsign() {
+  const letter = () => ALPHA.charAt(irand(ALPHA.length - 1));
+  const prefix = letter() + (Math.random() > 0.98 ? letter() : '');
+  const suffix = letter() + letter() + (Math.random() > 0.1 ? letter() : '');
+  const portable = Math.random() > 0.95 ? (Math.random() >= 0.5 ? '/P' : '/M') : '';
+  return prefix + irand(1, 9) + suffix + portable;
 }
 function generateWRandomChar() {
   let rand = Math.random();
@@ -247,37 +169,6 @@ function generateSimplePhrase() {
     phrase += art + ' ' + adj + ' ' + rsp(2);
   }
   return phrase;
-}
-function generateQSO() {
-  let tmprnd = Math.random();
-  let typqso = tmprnd>0.6?tmprnd>0.8?'SOTA':'POTA':'CQ';
-  let callsign1 = generateRandomCallsign();
-  let callsign2 = generateRandomCallsign(callsign1);
-  let name1 = generateRandomFirstname();
-  let name2 = generateRandomFirstname(name1.name);
-  let genre1 = name1.genre;
-  let genre2 = name2.genre;
-  name1 = name1.name;
-  name2 = name2.name;
-  let qth1 = generateQTH();
-  let qth2 = generateQTH(qth1);
-  tmprnd = Math.random();
-  let greet = tmprnd < 0.66 ? tmprnd < 0.33 ? 'GE' : 'GA' : 'GM';
-  return QSOs[irand(QSOs.length-1)]
-      .replaceAll('%TYPQSO%', typqso)
-      .replaceAll('%IND1%', callsign1)
-      .replaceAll('%IND2%', callsign2)
-      .replaceAll('%NAME1%', name1)
-      .replaceAll('%NAME2%', name2)
-      .replaceAll('%GENRE1%', genre1=='M'?'OM':'YL')
-      .replaceAll('%GENRE2%', genre2=='M'?'OM':'YL')
-      .replaceAll('%RST1%', generateRandomRST())
-      .replaceAll('%RST2%', generateRandomRST())
-      .replaceAll('%PWR1%', ''+irand(1, 10)*10)
-      .replaceAll('%PWR2%', ''+irand(1, 10)*10)
-      .replaceAll('%QTH1%', qth1)
-      .replaceAll('%QTH2%', qth2)
-      .replaceAll('%GREET%', greet);
 }
 async function generateFreeText(minlength = 60, maxlength = 150) {
   // on peut appeler plusieurs fois les URL, normalement elles sont cachées
@@ -324,43 +215,37 @@ async function generateFreeText(minlength = 60, maxlength = 150) {
 async function generateText() {
   if (!cwplayer) return;
   let cwgentext = '';
-  if (!cw_options.freelisten) {
-    cwplayer.Text = '';
-    if (cw_options.simple_mode) {
-      let oels = Array.isArray(els) ? els : [];
-      els = lessonCharacters();
-      if (cw_options.wrand) {
-        if (oels.length != els.length || els.length != pmf.length || els.some(e => !oels.includes(e))) {
-          reinitPMF();
-        }
+  cwplayer.Text = '';
+  if (cw_options.simple_mode) {
+    let oels = Array.isArray(els) ? els : [];
+    els = lessonCharacters();
+    if (cw_options.wrand) {
+      if (oels.length != els.length || els.length != pmf.length || els.some(e => !oels.includes(e))) {
+        reinitPMF();
       }
-      cwgentext = cw_options.wrand ? generateWRandomChar() : generateRandomString(els, 1);
-      if (cw_options.wrand) {
-        wrandstat[cwgentext]++;
-        let tmps = els.reduce((acc, cur) => acc += wrandstat[cur], 0);
-        console.log(`distribution (${tmps} tirages) :`, els.reduce((acc, cur) => {acc[cur]=round(100*wrandstat[cur]/tmps, 1);if(acc[cur] == 0) delete acc[cur];return acc;}, {}));
-        let penal = els.filter((e,i) => pmf[i]>1).sort((a,b) => pmf[els.indexOf(b)]-pmf[els.indexOf(a)]).map((e, i) => `\n${e} (${round2(pmf[els.indexOf(e)])})`);
-        if (penal.length) console.log('penalites : '+penal.join(''));
-      }
-    } else if (cw_options.lesson==LSN_PROSIGNS) {
-      cwgentext = generateRandomText(PROSIGNS, 1, cw_options.groupsnb);
-    } else if (cw_options.lesson==LSN_CALLSIGNS) {
-      cwgentext = Array.apply(null, Array(cw_options.groupsnb)).map(generateRandomCallsign).join(' ');
-    } else if (cw_options.lesson==LSN_SIMPLE_PHRASES) {
-      cwgentext = generateSimplePhrase();
-    } else if (cw_options.lesson==LSN_QSO) {
-      cwgentext = generateQSO();
-    } else if (cw_options.lesson==LSN_FREE_TEXT) {
-      cwgentext = await generateFreeText();
-    } else {
-      cwgentext = generateRandomText(lessonCharacters(), cw_options.grouplen, cw_options.groupsnb);
     }
-    cwplayer.Text = cwgentext;
-    cwplayer.Index=-1;
-    return cwgentext;
+    cwgentext = cw_options.wrand ? generateWRandomChar() : generateRandomString(els, 1);
+    if (cw_options.wrand) {
+      wrandstat[cwgentext]++;
+      let tmps = els.reduce((acc, cur) => acc += wrandstat[cur], 0);
+      console.log(`distribution (${tmps} tirages) :`, els.reduce((acc, cur) => {acc[cur]=round(100*wrandstat[cur]/tmps, 1);if(acc[cur] == 0) delete acc[cur];return acc;}, {}));
+      let penal = els.filter((e,i) => pmf[i]>1).sort((a,b) => pmf[els.indexOf(b)]-pmf[els.indexOf(a)]).map((e, i) => `\n${e} (${round2(pmf[els.indexOf(e)])})`);
+      if (penal.length) console.log('penalites : '+penal.join(''));
+    }
+  } else if (cw_options.lesson==LSN_PROSIGNS) {
+    cwgentext = generateRandomText(PROSIGNS, 1, cw_options.groupsnb);
+  } else if (cw_options.lesson==LSN_CALLSIGNS) {
+    cwgentext = Array.apply(null, Array(cw_options.groupsnb)).map(generateRandomCallsign).join(' ');
+  } else if (cw_options.lesson==LSN_SIMPLE_PHRASES) {
+    cwgentext = generateSimplePhrase();
+  } else if (cw_options.lesson==LSN_FREE_TEXT) {
+    cwgentext = await generateFreeText();
   } else {
-    cwplayer.Text = cw_options.simple_mode ? iptfree.value : cwtext.value;
+    cwgentext = generateRandomText(lessonCharacters(), cw_options.grouplen, cw_options.groupsnb);
   }
+  cwplayer.Text = cwgentext;
+  cwplayer.Index=-1;
+  return cwgentext;
 }
 function compareStrings(str1, str2, ignorecase = false) {
   str1 = str1.replaceAll(/\s+/g, ' ');
@@ -517,11 +402,11 @@ async function verifySimple(e) {
   iptfree.value = '';
   replay.textContent = 'Replay character';
   iptfree.classList.add('nocarret');
-  if (cw_options.freelisten || cwcar==' ') {
+  if (cwcar==' ') {
     cwplayer.stop();
     iptfree.classList.add('blue');
     iptfree.value = '\u266A';
-    cwplayer.play(cw_options.freelisten?cwcar:null).then(() => {
+    cwplayer.play().then(() => {
       iptfree.classList.remove('blue');
       iptfree.classList.remove('nocarret');
       iptfree.value = '';
@@ -625,21 +510,15 @@ async function verifySimple(e) {
   if (!window.mobile) iptfree.focus();
 }
 async function verifyKoch(e) { // KOCH MODE
-  if (cw_options.freelisten) {
-    cwchecking = false;
-    return;
-  }
   if (cwplayer.Playing) cwplayer.stop();
   cwsbm.disabled = true;
   let prosign = cw_options.lesson == LSN_PROSIGNS;
   let cleanText = (t) => encodeProsigns(CWPlayer.cleanText(t.trim()).replaceAll('\t', ' '));//.replaceAll(/[{}]/g, '');
   let extractfn = (t) => [cleanText(t)];
-  // hormis pour les QSOs, le texte libre et les phrases simples on travaille par mot => on recompare mot par mot
   if (cw_options.lesson <= LSN_CALLSIGNS) {
     extractfn = (t) => cleanText(t).split(' ').filter(e => e.length > 0);
   }
   if (prosign && cwtext.value.trim().length) cwtext.value = cwtext.value.replaceAll(/\s+/g, ' ').replaceAll(/[{}]/g, '').split(' ').map(v=>`{${v}}`).join(' ');
-  else if (cw_options.lesson == LSN_QSO) PROSIGNS.map(p => p.replaceAll(/{|}/g, '')).forEach(p => cwtext.value = cwtext.value.replaceAll(new RegExp(`(?<!\{)\\b${p}\\b(?!\})`, 'g'), `{${p}}`));
   let inpt = extractfn(cwtext.value).map(e => e.replaceAll(/\s+/g, ' '));
   let verif = extractfn(cwplayer.Text).map(e => e.replaceAll(/\s+/g, ' '));
   let results = verif.map((a, i) => compareStrings(a, inpt[i] ?? ''));
@@ -714,7 +593,6 @@ async function verifyKoch(e) { // KOCH MODE
       r.kqual = (!rsymb.errors || !rsymb.str1.length) ? 1 : (1 - rsymb.errors / Math.max(rsymb.str1.length, 1));
       */
     }
-    // hormis pour les QSOs on travaille par mot
     if (cw_options.lesson <= LSN_CUSTOM) {
       r.str1 = r.str1.replaceAll(/\s/g, '\n');
       r.str2 = r.str2.replaceAll(/\s/g, '\n');
@@ -726,7 +604,6 @@ async function verifyKoch(e) { // KOCH MODE
     r.str2 = decodeProsigns(r.str2);
     r.str2html = decodeProsigns(r.str2html);
   });
-  // bug : cwplayer.Text='T5TWR DE N8LRT R FB ROBERT NICE TO MEET YOU BT THE RIG HR IS A KNWD TS-570D AT QRP 5W TO AN ATTIC RANDOM WIRE BT THE WX LITE SNOW ES 33 DEGREES HW? AR T5TWR DE N8LRT KN', cwtext.value='T5TWR DE N8LRT R FB ROBERT NICE TO MEET YOU BT THE RIG HR IS A KNWD TS-570D AT QRP 5W TO AN ATTIC RANDOM WIRE BT THE WX LITE SNOW ES 33 DEGREES HW? AR T5TWR N8LRT KN'
   let perc = (nbchars-nberr)*100/nbchars;
   perc = round(perc, 1);
   let stats = [`${nbchars-nberr}/${nbchars} characters sent`];
@@ -911,6 +788,71 @@ function lessonCharacters() {
   return [...customset].map(decodeProsigns).filter(c => !simple_mode || c.length === 1);
 }
 
+function initMorseTest() {
+  testtext.addEventListener('input', () => {
+    if (testplayer.Playing) testplayer.stop();
+    playtest.disabled = !testtext.value.trim();
+  });
+  playtest.addEventListener('click', () => {
+    if (testplayer.Playing) {
+      testplayer.stop();
+      return;
+    }
+    testplayer.Options = {...cwplayer.Options, autoplay: false, predelay: 0};
+    testplayer.play(testtext.value);
+  });
+  testplayer.addEventListener('play', () => {
+    playtest.textContent = 'Stop';
+    if (!audioSettings.open) queueMicrotask(() => testplayer.stop());
+  });
+  testplayer.addEventListener('stop', () => playtest.textContent = 'Play');
+  audioSettings.addEventListener('close', () => testplayer.stop());
+  cwplayer.addEventListener('parameterchanged', name => {
+    if (testplayer.Playing && name in cwplayer.configfields) testplayer[name] = cwplayer[name];
+  });
+}
+
+function initSteppers() {
+  for (const row of audioFields.querySelectorAll('span')) row.classList.add('audio-row');
+  const fields = document.querySelectorAll('#setup input[type=number], #grplen, #audioFields input:not([type=checkbox])');
+  for (const field of fields) {
+    const label = field.labels[0].textContent;
+    const stepper = document.createElement('span');
+    stepper.className = 'stepper';
+    field.before(stepper);
+    stepper.append(field);
+    for (const direction of [-1, 1]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = direction < 0 ? '−' : '+';
+      button.setAttribute('aria-label', (direction < 0 ? 'Decrease ' : 'Increase ') + label);
+      button.setAttribute('aria-controls', field.id);
+      button.addEventListener('click', () => {
+        if (field === grplen) field.selectedIndex += direction;
+        else if (direction < 0) field.stepDown();
+        else field.stepUp();
+        field.dispatchEvent(new Event('input', {bubbles: true}));
+        field.dispatchEvent(new Event('change', {bubbles: true}));
+      });
+      if (direction < 0) stepper.prepend(button);
+      else stepper.append(button);
+    }
+    field.addEventListener('input', updateSteppers);
+  }
+  cwplayer.addEventListener('parameterchanged', name => {
+    if (name in cwplayer.configfields) updateSteppers();
+  });
+}
+
+function updateSteppers() {
+  for (const stepper of document.querySelectorAll('.stepper')) {
+    const [minus, field, plus] = stepper.children;
+    const isLength = field === grplen;
+    minus.disabled = field.disabled || (isLength ? field.selectedIndex === 0 : field.valueAsNumber <= Number(field.min));
+    plus.disabled = field.disabled || (isLength ? field.selectedIndex === field.length - 1 : field.valueAsNumber >= Number(field.max));
+  }
+}
+
 function setMinMax() {
   selwpm.min = CWPlayer.MIN_WPM;
   selwpm.max = CWPlayer.MAX_WPM;
@@ -927,7 +869,7 @@ function decodeParam(val, i) {
   }
   switch (i) {
     case 0:
-      cw_options.lesson = Math.max(LSN_LETTERS, Math.min(LSN_FREE_TEXT, Math.trunc(val)));
+      cw_options.lesson = Array.from(sellesson.options).some(o => Number(o.value) === val) ? val : LSN_LETTERS;
       break;
     case 1:
       cw_options.wpm = Math.max(CWPlayer.MIN_WPM, Math.min(CWPlayer.MAX_WPM, Math.trunc(val)));
@@ -950,9 +892,6 @@ function decodeParam(val, i) {
       break;
     case 7:
       cw_options.simple_mode = val === 1;
-      break;
-    case 8:
-      cw_options.freelisten = val === 1;
       break;
     case 10:
       cw_options.keyqual = Math.max(CWPlayer.MIN_KEYQUAL, Math.min(CWPlayer.MAX_KEYQUAL, val));
@@ -999,7 +938,7 @@ function saveParams() {
   	cw_options.tone,
   	round2(selews.value),
   	(cw_options.simple_mode?1:0),
-  	(cw_options.freelisten?1:0),
+    0, // Retired play-my-own-text flag in older links.
     0, // Preserve the retired lesson emphasis slot in saved settings.
   	round2(cw_options.keyqual),
   	round2(cw_options.volume),
@@ -1187,12 +1126,15 @@ function initTransport() {
 
   // -1 means ready to play. The position after the last word means finished.
   function showWord(index) {
-    const count = player.wordStarts.length;
+    // Reserve the same rows as a grouped lesson without revealing phrase length.
+    const hidden = wordboxes.getAttribute('aria-hidden') === 'true';
+    const count = hidden ? cw_options.groupsnb : player.wordStarts.length;
     if (wordboxes.childElementCount !== count) {
       wordboxes.replaceChildren(...Array.from({length: count}, () => document.createElement('span')));
     } else if (index === displayedWord) {
       return;
     }
+    if (hidden) return;
     displayedWord = index;
     const boxes = wordboxes.children;
     for (let i = 0; i < count; i++) {
@@ -1289,6 +1231,7 @@ window.addEventListener("load", async () => {
   initTransport();
   // Keep the player's bindings and move its settings into the header dialog.
   audioFields.append(cwplayer.configzone.firstElementChild);
+  initMorseTest();
   openSettings.addEventListener('click', () => audioSettings.showModal());
   closeSettings.addEventListener('click', () => audioSettings.close());
   setMinMax();
@@ -1306,7 +1249,7 @@ window.addEventListener("load", async () => {
   selews.value = cw_options.ews;
   cwplayer.addEventListener('play', () => {
     // on ne focus le texte que si on vient de démarrer la lecture, qu'on est en mode normal et qu'on est pas en train d'écouter un résultat
-    if (!cw_options.simple_mode && !cw_options.freelisten && !getElements('a[name="listen"].active').length && cwplayer.CurrentTime < 0.5) {
+    if (!cw_options.simple_mode && !getElements('a[name="listen"].active').length && cwplayer.CurrentTime < 0.5) {
       if (!window.mobile) cwtext.focus();
       if (window.mobile) practice.scrollIntoView({block: 'nearest'});
     }
@@ -1360,6 +1303,7 @@ window.addEventListener("load", async () => {
       newexercice = true;
     }
   });
+  initSteppers();
   window.mobile = isTouchDevice();
   replay.addEventListener('click', () => {
     if (cwchecking || window.isLoading) return;
@@ -1371,7 +1315,6 @@ window.addEventListener("load", async () => {
       const simple = button.dataset.mode === 'simple';
       if (simple === cw_options.simple_mode) return;
       cw_options.simple_mode = simple;
-      cw_options.freelisten = chkfreelisten.checked = false;
       updateValues();
     });
   });
@@ -1434,22 +1377,9 @@ window.addEventListener("load", async () => {
     lessonchanged();
   });
   cfgcustom.addEventListener("click", displayCustomSet);
-  chkfreelisten.addEventListener("change", (e) => {
-    cw_options.freelisten = chkfreelisten.checked;
-    if (cw_options.freelisten) {
-      cw_options.wrand = chkwrand.checked = false;
-    }
-    updateValues();
-  });
   chkwrand.addEventListener("change", (e) => {
     cw_options.wrand = chkwrand.checked;
-    if (cw_options.wrand) {
-      cw_options.freelisten = chkfreelisten.checked = false;
-    }
     updateValues();
-  });
-  cwtext.addEventListener('input', () => {
-    if (cw_options.freelisten) cwplayer.Text = cwtext.value;
   });
   // Software keyboards may send input without a corresponding keyup.
   iptfree.addEventListener('beforeinput', e => {
@@ -1583,7 +1513,7 @@ async function updateValues() {
     message('Choose at least one single character for Simple mode.');
     sellesson.value = LSN_LETTERS;
   }
-  cwplayer.PreDelay = cw_options.simple_mode || cw_options.freelisten ? 0.05 : 2;
+  cwplayer.PreDelay = cw_options.simple_mode ? 0.05 : 2;
   iptfree.value = cwtext.value = '';
   replay.textContent = 'Play character';
   cw_options.lesson = Number(sellesson.value) || LSN_LETTERS;
@@ -1612,24 +1542,23 @@ async function updateValues() {
   cw_options.qrm = cwplayer.QRM;
   chkwrand.checked = cw_options.wrand;
   if (cw_options.wrand && cw_options.simple_mode) reinitPMF();
-  chkfreelisten.checked = !cw_options.wrand && cw_options.freelisten;
-  cfgcustom.disabled = sellesson.disabled = cw_options.freelisten;
   const lastLesson = cw_options.simple_mode ? LSN_CUSTOM : LSN_FREE_TEXT;
-  nxtlesson.disabled = cw_options.lesson >= lastLesson || sellesson.disabled;
-  prevlesson.disabled = cw_options.lesson <= LSN_LETTERS || sellesson.disabled;
+  nxtlesson.disabled = cw_options.lesson >= lastLesson;
+  prevlesson.disabled = cw_options.lesson <= LSN_LETTERS;
   zoneresult.hidden = true;
-  cwsbm.hidden = cw_options.freelisten || cw_options.simple_mode;
-  cwtext.placeholder = cw_options.freelisten ? 'Type text to play' : 'Type what you hear';
-  lessonrow.hidden = sellesson.disabled;
+  cwsbm.hidden = cw_options.simple_mode;
   practiceoptions.hidden = cw_options.simple_mode;
   chkwrandwrapper.hidden = !cw_options.simple_mode;
-  seleffwpm.hidden = seleffwpm.labels[0].hidden = cw_options.simple_mode;
-  cwplayer.configfields.EffWPM.parentElement.hidden = cw_options.simple_mode;
-  cwplayer.configfields.EWS.parentElement.hidden = cw_options.simple_mode;
+  effspeed.hidden = cw_options.simple_mode;
+  cwplayer.configfields.EffWPM.closest('.audio-row').hidden = cw_options.simple_mode;
+  cwplayer.configfields.EWS.closest('.audio-row').hidden = cw_options.simple_mode;
   zonerestext.innerHTML = '';
   zonefree.style.display = cw_options.simple_mode?'block':'none';
   zonekoch.hidden = cw_options.simple_mode;
-  zonewords.hidden = sellesson.value >= LSN_QSO || cw_options.freelisten;
+  wordboxes.setAttribute('aria-hidden', cw_options.lesson === LSN_SIMPLE_PHRASES || cw_options.lesson === LSN_FREE_TEXT);
+  zonewords.hidden = cw_options.lesson === LSN_FREE_TEXT;
+  lessonheading.textContent = cw_options.simple_mode ? 'Lesson' : 'Lesson & practice';
+  lessonsummary.textContent = sellesson.selectedOptions[0].text;
   groupsummary.textContent = '';
   if (!cw_options.simple_mode && !zonewords.hidden) {
     groupsummary.textContent = `${groupsnb.value} group${groupsnb.value === '1' ? '' : 's'}`;
@@ -1638,8 +1567,9 @@ async function updateValues() {
   zonetrainer.classList[sellesson.value == LSN_CUSTOM ? 'add':'remove']('lessoncustom');
   grplen.disabled = sellesson.value >= LSN_PROSIGNS;
   grplen.title = grplen.disabled ? 'disabled in this mode' : '';
-  grplen.previousElementSibling.title = grplen.title;
-  cwsbm.disabled = cw_options.freelisten;
+  grplen.labels[0].title = grplen.title;
+  cwsbm.disabled = false;
+  updateSteppers();
   simplemode_starttime = 0;
   const mode = cw_options.simple_mode ? 'simple' : 'koch';
   modelinks.forEach(button => {
@@ -1647,16 +1577,12 @@ async function updateValues() {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', active);
   });
-  if (!window.mobile && !cscustom.open) {
+  if (!window.mobile && !cscustom.open && !lessonoptions.contains(document.activeElement)) {
     (cw_options.simple_mode ? iptfree : cwtext).focus();
   }
   saveParams();
 
   await generateText();
-  if (cw_options.freelisten) {
-    zoneresultfree.innerHTML = '';
-    return;
-  }
   zoneresultfree.innerHTML = window.mobile ? '' : 'Press space to hear the character';
   window.freeerr = 0;
   window.freetotal = 1;

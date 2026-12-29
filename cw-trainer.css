@@ -64,7 +64,7 @@ a { color: var(--accent); text-decoration: none; }
   gap: 12px;
   grid-template-columns: minmax(0, 1fr);
 }
-header, .speed, #lessonrow, .setting {
+header, #lessonrow, .setting {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -118,7 +118,7 @@ h1, #sessionstatus, #openSettings {
   color: var(--accent);
   box-shadow: 0 1px 4px #152d421a;
 }
-#lessonrow { margin-top: 12px; }
+#lessonrow, #practiceoptions { margin-top: 8px; }
 #prevlesson, #nxtlesson {
   flex: none;
   width: 44px;
@@ -131,16 +131,57 @@ h1, #sessionstatus, #openSettings {
   color: var(--muted);
   font-size: 14px;
 }
-.speed { margin-top: 10px; }
-.speed input, details input, details select {
+.speed, #lessonoptions { margin-top: 10px; }
+.speed {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.speed > div > label { display: block; text-align: center; margin-bottom: 4px; }
+#chkwrandwrapper { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
+.stepper {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  background: white;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.stepper button {
+  border: none;
+  background: transparent;
+  font-size: 23px;
+  line-height: 1;
+  font-weight: 500;
+  padding: 0;
+  color: var(--accent);
+}
+.stepper button:active:enabled { background: var(--soft); }
+.stepper button:disabled { opacity: .3; }
+.stepper input, .stepper select, #sellesson {
   font-size: 16px;
   font-weight: 600;
   color: var(--ink);
 }
-.speed input[type=number] { width: 23%; }
-.speed label:not(:first-child) { margin-left: auto; }
-#chkwrandwrapper { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
+.stepper input, .stepper select {
+  appearance: none;
+  width: 100%;
+  text-align: center;
+  text-align-last: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.stepper input[type=number] { appearance: textfield; }
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.stepper input[type=range] { appearance: auto; margin: 0; }
+.stepper select { font-size: 15px; }
 summary {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 12px;
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -150,6 +191,7 @@ summary {
 summary::-webkit-details-marker { display: none; }
 summary::after {
   content: '';
+  flex: none;
   width: 7px;
   height: 7px;
   border: solid currentColor;
@@ -158,17 +200,18 @@ summary::after {
   margin: 0 5px 3px 0;
 }
 details[open] summary::after { transform: rotate(225deg); margin-bottom: -3px; }
-#groupsummary { margin-left: auto; font-weight: 400; }
+details:not([open]) #lessonheading, details[open] #lessonsummary, details[open] #groupsummary { display: none; }
+#lessonheading { margin-right: auto; }
+#lessonheading, #lessonsummary { color: var(--ink); font-size: 16px; }
+#groupsummary { margin-left: auto; text-align: right; font-weight: 400; }
 #zonewords {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr 168px;
   align-items: center;
   gap: 6px;
   margin-bottom: 6px;
 }
-#zonewords input { width: 100%; }
-details > label { display: block; line-height: 44px; }
-#setup:has(details:not([hidden], [open])) { margin-bottom: -10px; }
+.setting .stepper { flex: 0 0 168px; }
 
 /* Audio transport */
 #playerpanel {
@@ -186,6 +229,7 @@ details > label { display: block; line-height: 44px; }
   max-height: 92px;
   overflow-y: auto;
 }
+#wordboxes[aria-hidden="true"] { visibility: hidden; }
 #wordboxes:not(:empty) { margin-bottom: 10px; }
 #wordboxes span {
   flex: 0 0 clamp(23px, 10% - 3.6px, 38px);
@@ -227,14 +271,26 @@ details > label { display: block; line-height: 44px; }
 #playpause:not(.playing) .pause-icon, #playpause.playing .play-icon { display: none; }
 #playpause.autoplay { box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px #56e1c6; }
 #audioFields br { display: none; }
-#audioFields span {
+#audioFields .audio-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   min-height: 48px;
 }
-#audioFields input[type=range] { width: 46%; padding: 0; margin: 0; }
+#audioFields .stepper { flex: 0 0 max(158px, 52%); }
+#morsetest {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+#morsetest label { grid-column: 1 / -1; font-weight: 600; }
+#testtext { resize: vertical; padding-block: 10px; }
+#playtest { min-height: 44px; min-width: 72px; }
 #selfdl {
   display: block;
   text-align: center;
@@ -355,7 +411,7 @@ legend { font-weight: bold; }
   #sessionstatus { font-size: 12px; gap: 4px; }
   #sessionstatus::before { display: none; }
   #sellesson { padding-inline: 4px; }
-  .speed input { padding-inline: 4px; }
+  .speed { gap: 6px; }
 }
 @media (min-width: 740px), (min-width: 660px) and (max-height: 480px) {
   #zonetrainer {
@@ -372,12 +428,11 @@ legend { font-weight: bold; }
     border-radius: 20px;
     align-self: start;
   }
-  #setup:has(details:not([hidden], [open])) { margin-bottom: 0; }
 }
 @media (max-height: 700px) {
   #zonetrainer { gap: 6px 14px; }
   #cwtext { height: 74px; margin-top: 8px; }
-  #lessonrow, .speed { margin-top: 6px; }
+  #lessonoptions, #lessonrow, .speed { margin-top: 6px; }
 }
 @media (min-width: 660px) and (max-height: 480px) {
   #setup, #practice { padding: 0; background: transparent; border: 0; }
