@@ -7,7 +7,7 @@ const MINIFIER_URLS = ['https://cdn.jsdelivr.net/npm/source-map@0.7.3/dist/sourc
 const COMPRESS_URL = 'https://unpkg.com/fflate@0.8.2';
 const BASE64_URL = 'https://cdn.jsdelivr.net/npm/js-base64@3.7.7/base64.min.js';
 const synth = window.speechSynthesis;
-const KOCHCARS = ['K', 'M', 'U', 'R', 'E', 'S', 'N', 'A', 'P', 'T', 'L', 'W', 'I', '.', 'J', 'Z', '=', 'F', 'O', 'Y', ',', 'V', 'G', '5', '/', 'Q', '9', '2', 'H', '3', '8', 'B', '?', '4', '7', 'C', '1', 'D', '6', '0', 'X'];
+const DEFAULT_CUSTOM_SET = 'KMURESNAPTLWI.JZ=FOY,VG5/Q92H38B?47C1D60X';
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const NUMBERS = "0123456789";
 const SYMBOLS = "/+=.,\"$'()[]-:;@_!?¶&";
@@ -63,6 +63,7 @@ const SIMPLEPHRASES = [
     ['OLD', 'RED', 'NEW', 'BLUE', 'YELLOW', 'USED', 'BIG', 'BROKEN', 'NOISY', 'BROWN', 'SMALL', 'WIDE'],
     ['CAR', 'TREE', 'BOOK', 'TRX', 'BICYCLE', 'ANTENNA', 'CABLE', 'AMP', 'DESK', 'BOX', 'HEADPHONE', 'KEYER', 'MICROPHONE']
   ];
+// Keep the original IDs for bookmarked links and saved settings.
 const LSN_LETTERS = 41;
 const LSN_NUMBERS = 42;
 const LSN_SYMBOLS = 43;
@@ -76,15 +77,13 @@ const MAX_GROUP_LEN = 11;
 const prosignsmap = new Map();
 const prosignsmaprev = new Map();
 var cwchecking = false;
-var maxlessons = -1;
 var cw_options = {
-  lesson : 1,
+  lesson : LSN_LETTERS,
   grouplen : 5,
   groupsnb : 10,
   simple_mode : false,
   learn_mode : false,
   freelisten: false,
-  weighlastletters: false,
   wrand: true,
   wpm : 25,
   eff : 17,
@@ -95,7 +94,7 @@ var cw_options = {
   qrn: 0,
   qsb: 0,
   qrm: 0,
-  customset: KOCHCARS.join(''),
+  customset: DEFAULT_CUSTOM_SET,
   displaystatistics: false,
   headphone_fix: false
 };
@@ -158,11 +157,6 @@ function reinitPMF() {
   window.wrandstat = els.reduce((acc, cur) => {acc[cur]=0;return acc;}, {});
   window.wrandtimes = [];
   pmf = Array(els.length).fill(1);
-  if (cw_options.weighlastletters && cw_options.lesson < LSN_LETTERS) {
-    for (let i=pmf.length-1; i>=0&&i>=pmf.length-3; i--) {
-      pmf[i]=Math.max(3, els.length/5);
-    }
-  }
   updateCDF();
 }
 function round(n, nbd=-1) {
@@ -339,26 +333,7 @@ async function generateText() {
     cwplayer.Text = '';
     if (cw_options.simple_mode) {
       let oels = Array.isArray(els) ? els : [];
-      if (cw_options.lesson == LSN_LETTERS) {
-        els = ALPHA.split('');
-      } else if (cw_options.lesson == LSN_NUMBERS) {
-        els = NUMBERS.split('');
-      } else if (cw_options.lesson == LSN_SYMBOLS) {
-        els = SYMBOLS.split('');
-      } else if (cw_options.lesson == LSN_CUSTOM) {
-        els = cw_options.customset.split('').map(decodeProsigns).filter(v => v.length==1); // on ne veut pas des prosigns en mode simple
-      } else {
-        let maxlesson = Math.min(KOCHCARS.length-1, cw_options.lesson);
-        els = KOCHCARS.slice(0, maxlesson+1);
-        if (!cw_options.wrand && cw_options.weighlastletters) {
-          // lettres "nouvelles"
-          let newletters = KOCHCARS.slice(Math.max(0, maxlesson-2), maxlesson+1);
-          // plus de poids pour les lettres nouvelles :
-          // 1/4 des lettres doivent être les 'récentes'
-          let nbtl = Math.floor(els.length+els.length/3);
-          while (els.length < nbtl) els.push(...newletters);
-        }
-      }
+      els = lessonKeys();
       if (cw_options.wrand) {
         if (oels.length != els.length || els.length != pmf.length || els.some(e => !oels.includes(e))) {
           reinitPMF();
@@ -383,28 +358,7 @@ async function generateText() {
     } else if (cw_options.lesson==LSN_FREE_TEXT) {
       cwgentext = await generateFreeText();
     } else {
-      let letters = null;
-      if (cw_options.lesson == LSN_LETTERS) {
-        letters = ALPHA.split('');
-      } else if (cw_options.lesson == LSN_NUMBERS) {
-        letters = NUMBERS.split('');
-      } else if (cw_options.lesson == LSN_SYMBOLS) {
-        letters = SYMBOLS.split('');
-      } else if (cw_options.lesson == LSN_CUSTOM) {
-        letters = cw_options.customset.split('').map(decodeProsigns);
-      }  else {
-        let maxlesson = Math.min(KOCHCARS.length-1, cw_options.lesson);
-        letters = KOCHCARS.slice(0, maxlesson+1);
-        if (cw_options.weighlastletters) {
-          // lettres "nouvelles"
-          let newletters = KOCHCARS.slice(Math.max(0, maxlesson-2), maxlesson+1);
-          // plus de poids pour les lettres nouvelles :
-          // 1/4 des lettres doivent être les 'récentes'
-          let nbtl = Math.floor(letters.length+letters.length/3);
-          while (letters.length < nbtl) letters.push(...newletters);
-        }
-      }
-      cwgentext = generateRandomText(letters, cw_options.grouplen, cw_options.groupsnb);
+      cwgentext = generateRandomText(lessonKeys(), cw_options.grouplen, cw_options.groupsnb);
     }
     cwplayer.Text = cwgentext;
     cwplayer.Index=-1;
@@ -930,7 +884,6 @@ async function verifyKoch(e) { // KOCH MODE
   restable += '</table>';
   zonerestext.innerHTML += restable;
 
-  retrynxt.hidden = cw_options.lesson >= KOCHCARS.length || perc < 90;
   zoneresult.hidden = false;
   zonedkb.hidden = cwsbm.hidden = true;
   updateKeyboard();
@@ -1092,7 +1045,6 @@ function lessonKeys() {
   const {lesson, learn_mode, freelisten, customset, simple_mode} = cw_options;
   if (learn_mode) return [...ALPHA, ...NUMBERS, ...SYMBOLS];
   if (freelisten || lesson >= LSN_CALLSIGNS) return [...ALPHA, ...NUMBERS, ...SYMBOLS, '{', '}'];
-  if (lesson < LSN_LETTERS) return KOCHCARS.slice(0, lesson + 1);
   if (lesson === LSN_LETTERS) return [...ALPHA];
   if (lesson === LSN_NUMBERS) return [...NUMBERS];
   if (lesson === LSN_SYMBOLS) return [...SYMBOLS];
@@ -1136,7 +1088,7 @@ function decodeParam(val, i) {
   }
   switch (i) {
     case 0:
-      cw_options.lesson = Math.max(1, Math.min(maxlessons, Math.trunc(val)));
+      cw_options.lesson = Math.max(LSN_LETTERS, Math.min(LSN_FREE_TEXT, Math.trunc(val)));
       break;
     case 1:
       cw_options.wpm = Math.max(CWPlayer.MIN_WPM, Math.min(CWPlayer.MAX_WPM, Math.trunc(val)));
@@ -1162,9 +1114,6 @@ function decodeParam(val, i) {
       break;
     case 8:
       cw_options.freelisten = val === 1;
-      break;
-    case 9:
-      cw_options.weighlastletters = val === 1;
       break;
     case 10:
       cw_options.keyqual = Math.max(CWPlayer.MIN_KEYQUAL, Math.min(CWPlayer.MAX_KEYQUAL, val));
@@ -1215,7 +1164,7 @@ function saveParams() {
   	round2(selews.value),
   	(cw_options.simple_mode?1:0),
   	(cw_options.freelisten?1:0),
-  	(cw_options.weighlastletters?1:0),
+    0, // Preserve the retired lesson emphasis slot in saved settings.
   	round2(cw_options.keyqual),
   	round2(cw_options.volume),
   	(cw_options.learn_mode?1:0),
@@ -1287,7 +1236,7 @@ function message(msg='', style=null) {
 function cleanCustomset(cs) {
   cs = [...new Set(encodeProsigns(CWPlayer.cleanText(typeof cs === 'string'?decodeProsigns(cs):'')).replaceAll(/\s/g, '').split(''))];
   if (!cs.length) {
-    cs = Array.from(KOCHCARS);
+    cs = Array.from(DEFAULT_CUSTOM_SET);
   }
   return cs.sort().join('');
 }
@@ -1400,7 +1349,6 @@ window.addEventListener("load", async () => {
     grplen_options += `<option value="${i}">${i}</option>`;
   }
   grplen.innerHTML += grplen_options;
-  window.maxlessons = Math.max.apply(null, getElements('#sellesson>option').map(o => parseInt(o.value, 10)));
   loadParams();
   sellesson.value = cw_options.lesson;
   selwpm.value = cw_options.wpm;
@@ -1499,28 +1447,19 @@ window.addEventListener("load", async () => {
     })
   });
   updateValues();
-  cheatsheet.addEventListener("click", displayMorseCode);
-  morseclosebtn.addEventListener("click", displayMorseCode);
-  morsehidesmbcb.addEventListener("click", (e => {
-    morsehidesmbcb.checked ? csmorse.classList.add('hidesmb') : csmorse.classList.remove('hidesmb');
-    if (window.localStorage) localStorage.setItem("hidesmbcb", morsehidesmbcb.checked ? 1 : 0);
-  }));
   customsetclosebtn.addEventListener("click", displayCustomSet);
   selfdl.addEventListener('click', e => {
     e.preventDefault();
     selfDownload();
   });
   selfdl.hidden = !window.location.protocol.startsWith('http');
-  for (const dialog of [csmorse, cscustom]) {
-    dialog.addEventListener('click', e => {
-      if (e.target !== dialog) return;
-      const rect = dialog.getBoundingClientRect();
-      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
-        if (dialog === cscustom) displayCustomSet(false);
-        else displayMorseCode(false);
-      }
-    });
-  }
+  cscustom.addEventListener('click', e => {
+    if (e.target !== cscustom) return;
+    const rect = cscustom.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+      displayCustomSet(false);
+    }
+  });
   cscustom.addEventListener('cancel', () => displayCustomSet(false));
   sessionstatus.addEventListener('click', () => {
     if (!window.mobile) console.log('sessions', sessions);
@@ -1554,14 +1493,13 @@ window.addEventListener("load", async () => {
   cwsbm.addEventListener("click", verifyCW);
   retrybtn.addEventListener("click", updateValues);
   prevlesson.addEventListener("click", () => {
-    sellesson.value = Math.min(maxlessons, Math.max(1, parseInt(sellesson.value, 10)-1));
+    sellesson.selectedIndex--;
     lessonchanged();
   });
   nxtlesson.addEventListener("click", () => {
-    sellesson.value = Math.min(maxlessons, Math.max(1, parseInt(sellesson.value, 10)+1));
+    sellesson.selectedIndex++;
     lessonchanged();
   });
-  retrynxt.addEventListener("click", () => nxtlesson.click());
   cfgcustom.addEventListener("click", displayCustomSet);
   chkfreelisten.addEventListener("change", (e) => {
     cw_options.freelisten = chkfreelisten.checked;
@@ -1600,10 +1538,6 @@ window.addEventListener("load", async () => {
     if (cwplayer.ClearZone) {
       message(`Cheating mode activated!`);
     }
-  });
-  chkweightlastletters.addEventListener("change", (e) => {
-    cw_options.weighlastletters = chkweightlastletters.checked;
-    updateValues();
   });
   if (typeof synth?.onvoiceschanged === 'object') {
     synth.onvoiceschanged = tryPopulateVoices;
@@ -1645,161 +1579,21 @@ window.addEventListener("error", (e) => {
   console.error(err)
   return false;
 });
-async function playLetter(letter) {
-  if (!window.player2) {
-    window.player2 = new CWPlayer(cwplayer.Player.Options);
-  } else {
-    player2.init(cwplayer.Player.Options);
-  }
-  player2.PreDelay = 0;
-  cwplayer.pause();
-  await player2.play(letter);
-}
-function displayMorseCode(e) {
-  const display = typeof e === 'boolean' ? e : !csmorse.open;
-  if (!display) return csmorse.close();
-  csmorse.showModal();
-  if (morsecscnt.innerText.trim().length <= 0) {
-    //ALPHA NUMBERS SYMBOLS
-    let cs = '';
-    [
-      [ALPHA.split(''),6, 'alpha'],
-      [NUMBERS.split(''),5, 'numbers'],
-      [SYMBOLS.split(''),6, 'symbols'],
-      // Certains prosigns sont en double, ils sont donc triés par représentation en morse
-      [PROSIGNS.sort((a, b) => CWPlayer.translate(a).localeCompare(CWPlayer.translate(b))), 3, 'prosigns']
-    ].forEach(([cscl,nbrows, sclass], ikcl) => {
-      cs += `<table id="csmorse-${sclass}"><tbody><tr>`;
-      cscl.forEach((s, i) => {
-        if (i && i%nbrows == 0) cs += '</tr><tr>';
-        let symbol = s;
-        if (ikcl==3) symbol = symbol.replaceAll(/[{}]/g, '');
-        cs += `<td>${symbol}</td><td class="mletter">${CWPlayer.translate(s)}</td>`;
-      });
-      cs += '</tr></tbody></table>';
-    });
-    morsecscnt.innerHTML = cs;
-    [...morsecscnt.querySelectorAll('td:not(.mletter)')].forEach(td => {
-      let elms = [td, td.nextElementSibling];
-      let plcl = async e => {
-        if (window.player2?.Playing === true) return;//await player2.stop();
-        elms.forEach(td => td.classList.add('listening'));
-        let symbol = td.innerText;
-        if (td.closest('table').id == 'csmorse-prosigns') {
-          symbol = `{${symbol}}`;
-        }
-        await playLetter(symbol);
-        elms.forEach(td => td.classList.remove('listening'));
-      };
-      elms.forEach(td => td.addEventListener('click', plcl));
-    });
-    if (!window.mletters) {
-      window.mletters = getElements('td.mletter');
-    }
-    if (window.mobile) {
-      morsefilt.addEventListener('input', e => {
-        morsefilt.value = morsefilt.value.replaceAll(/[^.\-]/g, '');
-      });
-    } else {
-      morsefilt.addEventListener('focus', _ => morsefilt.select());
-      morsefilt.addEventListener('keydown', event => {
-        let e = event || window.event;
-        let key = e.keyCode || e.which;
-        let valid = (key > 47 && key < 58)   || // number keys
-          key == 32 || key == 13   || // spacebar & return key(s) (if you want to allow carriage returns)
-          (key > 64 && key < 91)   || // letter keys
-          (key > 95 && key < 112)  || // numpad keys
-          (key > 185 && key < 193) || // ;=,-./` (in order)
-          (key > 218 && key < 223);   // [\]' (in order)
-        let dotdash = [54, 109, 110, 190];
-        if (valid && dotdash.indexOf(key) < 0) {
-          if (e.preventDefault) e.preventDefault(); //normal browsers
-          e.returnValue = false; //IE
-        }
-      });
-    }
-    morsefilt.addEventListener('input', event => {
-      let symbol = morsefilt.value.trim();
-      let method = '', match = false;
-      mletters.forEach(mletter => {
-        mletter.previousElementSibling.classList.remove('blinking');
-        mletter.classList.remove('blinking');
-        match = symbol.length && mletter.innerText.indexOf(symbol) > -1;
-        method = match ? 'add' : 'remove';
-        mletter.previousElementSibling.classList[method]('filtered');
-        mletter.classList[method]('filtered');
-        if (match && mletter.innerText == symbol) {
-          mletter.previousElementSibling.classList.add('blinking');
-          mletter.classList.add('blinking');
-        }
-      });
-    });
-    if (window.localStorage) {
-      try {
-        morsehidesmbcb.checked = localStorage.getItem("hidesmbcb") == '1';
-        const event = new Event("click");
-        morsehidesmbcb.dispatchEvent(event);
-      } catch(e) {console.error(e);}
-    }
-  }
-  let lessonletters = [];
-  let isActive = (l) => {
-    let idx = lessonletters.map(CWPlayer.translate).indexOf(CWPlayer.translate(l));
-    return idx>-1 && l.length == lessonletters[idx].length;
-  }
-  if (cw_options.learn_mode || cw_options.lesson > LSN_CUSTOM) {
-    isActive = (l) => false;
-  } else if (cw_options.lesson < LSN_LETTERS) {
-    lessonletters = KOCHCARS.slice(0, cw_options.lesson+1);
-  } else if (cw_options.lesson == LSN_LETTERS) {
-    lessonletters = ALPHA;
-  } else if (cw_options.lesson == LSN_NUMBERS) {
-    lessonletters = NUMBERS;
-  } else if (cw_options.lesson == LSN_SYMBOLS) {
-    lessonletters = SYMBOLS;
-  } else if (cw_options.lesson == LSN_CUSTOM) {
-    lessonletters = cw_options.customset.split('').map(decodeProsigns);//.map(v => v.replaceAll(/[{}]/g,''));
-  }
-  [...morsecscnt.querySelectorAll('td:not(.mletter)')].forEach(td => {
-    let elms = [td, td.nextElementSibling];
-    let active = isActive(td.innerText.length>1?`{${td.innerText}}`:td.innerText);
-    let classSelector = (cell) => {
-      if (active) {
-        cell.classList.add('active');
-        cell.title = 'symbol included in current lesson';
-      } else {
-        cell.classList.remove('active');
-        if (cw_options.lesson > LSN_CUSTOM) {
-          cell.removeAttribute('title');
-        } else {
-          cell.title = 'symbol not included in current lesson';
-        }
-      }
-    };
-    elms.forEach(classSelector);
-  });
-}
 function onkeydown(e) {
   if (!cwplayer) return;
   e = e || window.event;
   let keyCode = e.charCode || e.keyCode || e.which,
-      keycodes = {control: 17, escape: 27, enter: 13, space: 32, scrollend: 35, scrolltop: 36, left: 37, up: 38, right: 39, down: 40, f1: 112, f5: 116 },
+      keycodes = {control: 17, escape: 27, enter: 13, space: 32, scrollend: 35, scrolltop: 36, left: 37, up: 38, right: 39, down: 40 },
       keynames = {'ControlLeft': keycodes.control, 'ControlRight': keycodes.control,
       'Escape': keycodes.escape, 'Enter': keycodes.enter, 'Esc': keycodes.escape, 'Space' : keycodes.space,
       'End' : keycodes.scrollend, 'Home' : keycodes.scrolltop,
-      'ArrowLeft' : keycodes.left, 'ArrowUp' : keycodes.up, 'ArrowRight' : keycodes.right, 'ArrowDown' : keycodes.down, 'F1' : keycodes.f1 };
+      'ArrowLeft' : keycodes.left, 'ArrowUp' : keycodes.up, 'ArrowRight' : keycodes.right, 'ArrowDown' : keycodes.down };
   // on pause via ctrl-space si on est en train de saisir sinon directement space
   let isPlayKeybCtrlOk = e.ctrlKey || !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'SUMMARY', 'MORSE-PLAYER'].includes(document.activeElement.tagName);
   keyCode = keyCode || keynames[e.code];
   if (keyCode == keycodes.escape) {
-    displayMorseCode(false);
     displayCustomSet(false);
     e.preventDefault();
-  } else if (keyCode == keycodes.f1) {
-    if (!cscustom.open) {
-      displayMorseCode(true);
-      e.preventDefault();
-    }
   } else if (e.ctrlKey && keyCode === 82) { // 82 == R
     e.preventDefault();
     updateValues();
@@ -1917,8 +1711,7 @@ async function updateValues() {
       e.title = e.title + dtext;
     }
   });
-  cw_options.lesson = Math.min(maxlessons, Math.max(1, parseInt(sellesson.value, 10)));
-  if (isNaN(cw_options.lesson)) cw_options.lesson = 1;
+  cw_options.lesson = Number(sellesson.value) || LSN_LETTERS;
   cwplayer.WPM = cw_options.wpm = parseInt(selwpm.value, 10);
   cwplayer.EffWPM = cw_options.eff = parseInt(seleffwpm.value, 10);
   cw_options.grouplen = parseInt(grplen.value, 10);
@@ -1945,10 +1738,10 @@ async function updateValues() {
   chkwrand.checked = cw_options.wrand;
   if (cw_options.wrand && cw_options.simple_mode) reinitPMF();
   chkfreelisten.checked = !cw_options.wrand && cw_options.freelisten;
-  chkweightlastletters.checked = cw_options.weighlastletters;
   cfgcustom.disabled = sellesson.disabled = cw_options.freelisten || cw_options.learn_mode;
-  nxtlesson.disabled = cw_options.lesson >= maxlessons || sellesson.disabled;
-  prevlesson.disabled = cw_options.lesson <= 1 || sellesson.disabled;
+  const lastLesson = cw_options.simple_mode ? LSN_CUSTOM : LSN_FREE_TEXT;
+  nxtlesson.disabled = cw_options.lesson >= lastLesson || sellesson.disabled;
+  prevlesson.disabled = cw_options.lesson <= LSN_LETTERS || sellesson.disabled;
   zoneresult.hidden = true;
   zonedkb.hidden = false;
   cwsbm.hidden = cw_options.freelisten || cw_options.learn_mode || cw_options.simple_mode;
@@ -1970,7 +1763,6 @@ async function updateValues() {
   grplen.disabled = sellesson.value >= LSN_PROSIGNS;
   grplen.title = grplen.disabled ? 'disabled in this mode' : '';
   grplen.previousElementSibling.title = grplen.title;
-  chkweightlastletterswrapper.style.display = !cw_options.learn_mode && !cw_options.freelisten && sellesson.value < LSN_LETTERS?'block':'none';
   chkfreelistenwrapper.style.display = cw_options.simple_mode ? 'none':'block';
   chkwrandwrapper.style.display = cw_options.simple_mode ? 'block':'none';
   speechvoices.style.display = window.anyvoice && cw_options.learn_mode?'block':'none';

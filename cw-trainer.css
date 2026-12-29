@@ -64,7 +64,7 @@ a { color: var(--accent); text-decoration: none; }
   gap: 12px;
   grid-template-columns: minmax(0, 1fr);
 }
-header, footer, .tools, .actions, .edits, .speed, #lessonrow, .setting {
+header, .edits, .speed, #lessonrow, .setting {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -72,13 +72,13 @@ header, footer, .tools, .actions, .edits, .speed, #lessonrow, .setting {
 }
 h1, h2 { font-size: 20px; letter-spacing: -.6px; margin: 0; }
 h1 { white-space: nowrap; }
-h1, #sessionstatus, #selfdl, #cheatsheet, #backspace {
+h1, #sessionstatus, #selfdl, #backspace {
   display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
 }
-#sessionstatus, #selfdl, #cheatsheet {
+#sessionstatus, #selfdl {
   border: none;
   padding: 0;
   min-height: 44px;
@@ -127,12 +127,12 @@ h1, #sessionstatus, #selfdl, #cheatsheet, #backspace {
 }
 #sellesson { flex: 1; text-align: center; text-align-last: center; }
 #zonetrainer:not(.lessoncustom) #cfgcustom { display: none; }
-.speed, #speechvoices, details, .tools, #zoneresultfree, dialog label {
+.speed, #speechvoices, details, #zonedkb, #zoneresultfree, dialog label {
   color: var(--muted);
   font-size: 14px;
 }
 .speed, #speechvoices { margin-top: 10px; }
-.speed input, details input, details select, #selvoices, #morsefilt {
+.speed input, details input, details select, #selvoices {
   font-size: 16px;
   font-weight: 600;
   color: var(--ink);
@@ -297,8 +297,7 @@ details > label { line-height: 44px; }
 }
 #iptlearnmorse svg { min-width: 0; }
 #zoneresultfree { text-align: center; margin-top: 8px; }
-#cheatsheet { color: var(--accent); }
-#zonedkb { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
+#zonedkb { display: flex; width: fit-content; margin-left: auto; align-items: center; min-height: 44px; font-weight: 500; }
 #keyboard { padding-top: 4px; margin-bottom: 12px; }
 #keygrid {
   display: grid;
@@ -321,7 +320,7 @@ details > label { line-height: 44px; }
 #cwsbm { margin-top: 4px; }
 
 /* Results */
-#zoneresult { text-align: center; scroll-margin-bottom: 12px; }
+#zoneresult { margin-top: 12px; text-align: center; scroll-margin-bottom: 12px; }
 #zoneresult h5 { font-size: 20px; margin: 0; }
 small { color: var(--muted); }
 #zonerestext table {
@@ -355,7 +354,6 @@ small { color: var(--muted); }
   white-space: break-spaces;
 }
 #zonerestext .active { background: #fff8bd; }
-.actions button { flex: 1; }
 .right, .ok-text { color: #087450; }
 .wrong, .error-text { color: #bc223e; }
 .wrong { text-decoration: line-through; font-weight: bold; }
@@ -369,7 +367,7 @@ small { color: var(--muted); }
 .nocarret { caret-color: transparent; }
 .histocdf { width: 12px; display: inline-block; margin: 0 3px; vertical-align: bottom; }
 
-/* Reference and custom characters */
+/* Custom characters */
 dialog {
   width: min(95%, 520px);
   max-height: 90vh;
@@ -382,34 +380,8 @@ dialog {
 dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 dialog::backdrop, .overlay { background: #122b42a6; }
 dialog button { min-width: 44px; color: var(--accent); }
-#morseclosebtn { font-size: 22px; padding: 0; }
 .popup-cnt { overflow: auto; overscroll-behavior: contain; }
-#morsefilt { width: 30%; }
-#morsecscnt table, #morsecscnt tbody, #morsecscnt tr { display: contents; }
-#morsecscnt {
-  display: grid;
-  grid-template-columns: repeat(2, auto 1fr);
-  align-items: center;
-}
-#csmorse.hidesmb #morsecscnt { grid-template-columns: repeat(5, 1fr); }
-#morsecscnt td {
-  text-align: center;
-  line-height: 44px;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-  font-weight: 600;
-  padding: 0 5px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-#morsecscnt .mletter { text-align: left; font: bold 16px/44px monospace; color: var(--muted); }
-.hidesmb .mletter { display: none; }
-#csmorse-prosigns td:not(.mletter), #fs-customset-PROSIGNS > label { text-decoration: overline; }
-#morsecscnt td.active { color: var(--accent); background: var(--soft); }
-#morsecscnt td.filtered { background: #ffedb4; }
-#morsecscnt td.listening { background: #afe3ff; }
-.blinking { animation: blink 1s linear infinite; }
-@keyframes blink { 50% { opacity: .3; } }
+#fs-customset-PROSIGNS > label { text-decoration: overline; }
 fieldset { min-width: 0; margin: 0 0 6px; border: 1px solid var(--line); border-radius: 10px; }
 fieldset label { display: inline-block; min-width: 52px; line-height: 44px; }
 legend { font-weight: bold; }

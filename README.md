@@ -2,37 +2,26 @@
 
 **[Open CW Trainer](https://rgnng.github.io/cw-trainer/)**
 
-Offline morse code (CW) trainer based on Koch method. Inspired by the great [LCWO.net](https://lcwo.net/)
+Offline Morse code (CW) trainer. Inspired by the great [LCWO.net](https://lcwo.net/)
 
 This fork adapts [spasutto’s CW Trainer](https://github.com/spasutto/cw-trainer) for touch screens. Open `cw-trainer.html` in a browser, or serve the repository as a static site. For a local preview, run `python3 -m http.server 8000` and open [the trainer](http://localhost:8000/cw-trainer.html).
 
 <p align="center">
-  <a href="images/screenshot.png"><img src="images/screenshot.png" width="300" alt="CW Trainer on a phone with lesson keys K and M"></a>
+  <a href="images/screenshot.png"><img src="images/screenshot.png" width="300" alt="CW Trainer on a phone with the Letters keypad"></a>
 </p>
 
 ## Practice on a phone
 
 - Choose a lesson and tap **Play**. Use **Lesson keys** to enter the characters you hear. Turn it off to use your phone’s keyboard. The browser remembers your choice.
-- Open **Practice settings** to adjust groups, spacing and recent-letter emphasis, or select **Play my own text**. The gear on the player opens audio settings.
+- Open **Practice settings** to adjust groups and spacing, or select **Play my own text**. The gear on the player opens audio settings.
 - Tap **Check answers** to see your score. Tap a group in the results to hear it again.
 - When using the hosted page, tap the download icon next to the daily timer to save an offline HTML file. Include *Oliver Twist* if you want Free Text offline. The download icon inside the player saves the exercise audio.
 
-### Koch method
+### Koch mode
 
-Start with lesson 1. Try 20–25 WPM with an effective speed of 10 WPM. Listen for each character and write it down as you hear it. A score of 90% or higher unlocks the **Next lesson** button.
+Choose a practice set and copy the groups you hear. Try 20–25 WPM with an effective speed of 10 WPM. To slow down the exercise, lower **Eff. WPM** or increase **Extra word spacing** in seconds.
 
-To slow down the exercise, lower **Eff. WPM** or increase **Extra word spacing** in seconds.
-
-There are 40 lessons consisting in letters/symbols and 9 additional lessons :
- - Letters
- - Numbers
- - Symbols : 19 symbols (for the most part not included in Koch's lessons)
- - Custom Set : choose wich symbols to focus on
- - Prosigns : common prosigns
- - Callsigns : random callsigns
- - Simple phrases : basic sentences (article/adjective/noun)
- - QSO : chunks of sample QSO, with randomly generated callsigns, RST...
- - Free text : Randomly picked portions of Oliver Twist (by Charles Dickens, thanks to [Project Gutenberg](https://www.gutenberg.org/ebooks/730) !)
+**Letters** is the default. You can also choose Numbers, Symbols, Custom, Prosigns, Callsigns, Simple phrases, QSO or Free Text. Use **Custom** to pick your own characters. Free Text uses excerpts from [Oliver Twist](https://www.gutenberg.org/ebooks/730) by Charles Dickens.
 
 ### Simple mode
 Tap **Play character** and enter the character you hear. A correct answer plays the next character. Tap **Replay character** or press space to listen again.

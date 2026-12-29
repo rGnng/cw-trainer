@@ -17,17 +17,6 @@
     <div class="overlay" id="overlayloading">
       <div id="loadingzone" role="status">Loading…</div>
     </div>
-    <dialog id="csmorse" class="hidesmb" aria-labelledby="morsetitle">
-      <header>
-        <h2 id="morsetitle">Cheat sheet</h2>
-        <button id="morseclosebtn" aria-label="Close">×</button>
-      </header>
-      <div id="morsecscnt" class="popup-cnt"></div>
-      <footer>
-        <label><input type="checkbox" id="morsehidesmbcb" checked>Hide Morse code</label>
-        <input type="text" id="morsefilt" pattern="[.\-]*" aria-label="Filter by dots and dashes" placeholder=".-">
-      </footer>
-    </dialog>
     <dialog id="cscustom" aria-labelledby="customtitle">
       <header>
         <h2 id="customtitle">Custom set</h2>
@@ -60,46 +49,6 @@
       <div id="lessonrow">
         <button id="prevlesson" aria-label="Previous lesson">‹</button>
         <select id="sellesson" aria-label="Lesson">
-          <option value='1'>Lesson 1 · K, M</option>
-          <option value='2'>Lesson 2 · U</option>
-          <option value='3'>Lesson 3 · R</option>
-          <option value='4'>Lesson 4 · E</option>
-          <option value='5'>Lesson 5 · S</option>
-          <option value='6'>Lesson 6 · N</option>
-          <option value='7'>Lesson 7 · A</option>
-          <option value='8'>Lesson 8 · P</option>
-          <option value='9'>Lesson 9 · T</option>
-          <option value='10'>Lesson 10 · L</option>
-          <option value='11'>Lesson 11 · W</option>
-          <option value='12'>Lesson 12 · I</option>
-          <option value='13'>Lesson 13 · .</option>
-          <option value='14'>Lesson 14 · J</option>
-          <option value='15'>Lesson 15 · Z</option>
-          <option value='16'>Lesson 16 · =</option>
-          <option value='17'>Lesson 17 · F</option>
-          <option value='18'>Lesson 18 · O</option>
-          <option value='19'>Lesson 19 · Y</option>
-          <option value='20'>Lesson 20 · ,</option>
-          <option value='21'>Lesson 21 · V</option>
-          <option value='22'>Lesson 22 · G</option>
-          <option value='23'>Lesson 23 · 5</option>
-          <option value='24'>Lesson 24 · /</option>
-          <option value='25'>Lesson 25 · Q</option>
-          <option value='26'>Lesson 26 · 9</option>
-          <option value='27'>Lesson 27 · 2</option>
-          <option value='28'>Lesson 28 · H</option>
-          <option value='29'>Lesson 29 · 3</option>
-          <option value='30'>Lesson 30 · 8</option>
-          <option value='31'>Lesson 31 · B</option>
-          <option value='32'>Lesson 32 · ?</option>
-          <option value='33'>Lesson 33 · 4</option>
-          <option value='34'>Lesson 34 · 7</option>
-          <option value='35'>Lesson 35 · C</option>
-          <option value='36'>Lesson 36 · 1</option>
-          <option value='37'>Lesson 37 · D</option>
-          <option value='38'>Lesson 38 · 6</option>
-          <option value='39'>Lesson 39 · 0</option>
-          <option value='40'>Lesson 40 · X</option>
           <option value='41'>Letters</option>
           <option value='42'>Numbers</option>
           <option value='43'>Symbols</option>
@@ -134,7 +83,6 @@
             <input type="number" inputmode="decimal" step="0.1" id="selews">
           </div>
         </div>
-        <label id="chkweightlastletterswrapper"><input type="checkbox" id="chkweightlastletters">Emphasize recent letters</label>
         <label id="chkfreelistenwrapper"><input type="checkbox" id="chkfreelisten">Play my own text</label>
         <label id="chkwrandwrapper"><input type="checkbox" id="chkwrand">Focus on mistakes</label>
       </details>
@@ -153,15 +101,7 @@
         <input type="text" id="iptlearn" aria-label="Character to play" placeholder="Type a character" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off">
         <div id="iptlearnmorse"></div>
       </div>
-      <div class="tools">
-        <button id="cheatsheet" aria-haspopup="dialog">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
-          </svg>
-          Cheat sheet
-        </button>
-        <label id="zonedkb" hidden><input type="checkbox" id="usekeypad">Lesson keys</label>
-      </div>
+      <label id="zonedkb" hidden><input type="checkbox" id="usekeypad">Lesson keys</label>
       <div id="keyboard" hidden>
         <div id="keygrid"></div>
         <div class="edits">
@@ -176,10 +116,7 @@
       <button id="cwsbm" class="primary">Check answers</button>
       <section id="zoneresult" aria-label="Results" hidden>
         <div id="zonerestext" aria-live="polite"></div>
-        <div class="actions">
-          <button id="retrybtn">Retry</button>
-          <button id="retrynxt" class="primary">Next lesson</button>
-        </div>
+        <button id="retrybtn" class="primary">Retry</button>
       </section>
     </section>
   </main>
