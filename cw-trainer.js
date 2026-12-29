@@ -681,49 +681,43 @@ async function verifyKoch(e) { // KOCH MODE
     }
   }
   if (inpt.length < verif.length) {
-    if (confirm('Warning : it seems that you have not entered enough groups, are you sure to proceed to verification?')) {
-      let nbtofill = verif.length-inpt.length;
-      // on tente de trouver l'emplacement du/des mot(s) qui manque(nt)
-      inpt.push(...Array(nbtofill).fill('')); // on insère pour permettre aux insertions de combinaisons de fonctionner sans soucis
-      // on va faire toutes les combinaisons possible pour insérer les 'nbtofill' mots manquants
-      // pour chaque combinaison on va calculer le nombre d'erreur et on prendra la combinaison avec le plus faible taux d'erreur
-      if (inpt.reduce((a,c)=>a+=c.length,0)>0 && factorial(verif.length)<Number.MAX_VALUE) {
-        let temperr = Number.MAX_VALUE;
-        let minerrindice = null;//Array(nbtofill).fill(0).map((_,i) => inpt.length-(nbtofill-i)); // valeur par défaut au cas où le traitement est interrompu
-        let inpttmp = null;
-        loading();
-        await CWPlayer.delay(0.05);//sinon l'overlay de chargement ne s'affiche pas
-        window.intperm = new Date().getTime() + 5000; // 5s max de traitement
-        combinaisons(Array(verif.length).fill(0).map((_,i) => i), nbtofill, perms => perms.forEach(perm => {
-          if (perm.length != nbtofill || new Date().getTime() > window.intperm) return;
-          inpttmp = inpt.slice();
-          for (let y=0; y<nbtofill; y++) {
-            inpttmp.splice(perm[y], 0, '');
-          }
-          results = verif.map((a, i) => compareStrings(a, inpttmp[i] ?? ''));
-          nberr = results.reduce((acc, cur) => acc+cur.errors, 0);
-          if (nberr < temperr) {
-            temperr = nberr;
-            minerrindice = perm.slice();
-          }
-          //inpttmp.splice(-1*nbtofill);
-        }));
-        loading(false);
-        if (minerrindice == null || new Date().getTime() > window.intperm) {
-          // emplacements d'origine (en fin de chaîne)
-          minerrindice = Array(nbtofill).fill(0).map((_,i) => inpt.length-(nbtofill-i));
-        }
-        // on a trouvé l'emplacement, on insère et on compare définitivement
+    let nbtofill = verif.length-inpt.length;
+    // on tente de trouver l'emplacement du/des mot(s) qui manque(nt)
+    inpt.push(...Array(nbtofill).fill('')); // on insère pour permettre aux insertions de combinaisons de fonctionner sans soucis
+    // on va faire toutes les combinaisons possible pour insérer les 'nbtofill' mots manquants
+    // pour chaque combinaison on va calculer le nombre d'erreur et on prendra la combinaison avec le plus faible taux d'erreur
+    if (inpt.reduce((a,c)=>a+=c.length,0)>0 && factorial(verif.length)<Number.MAX_VALUE) {
+      let temperr = Number.MAX_VALUE;
+      let minerrindice = null;//Array(nbtofill).fill(0).map((_,i) => inpt.length-(nbtofill-i)); // valeur par défaut au cas où le traitement est interrompu
+      let inpttmp = null;
+      loading();
+      await CWPlayer.delay(0.05);//sinon l'overlay de chargement ne s'affiche pas
+      window.intperm = new Date().getTime() + 5000; // 5s max de traitement
+      combinaisons(Array(verif.length).fill(0).map((_,i) => i), nbtofill, perms => perms.forEach(perm => {
+        if (perm.length != nbtofill || new Date().getTime() > window.intperm) return;
+        inpttmp = inpt.slice();
         for (let y=0; y<nbtofill; y++) {
-          inpt.splice(minerrindice[y], 0, '');
+          inpttmp.splice(perm[y], 0, '');
         }
-        results = verif.map((a, i) => compareStrings(a, inpt[i] ?? ''));
+        results = verif.map((a, i) => compareStrings(a, inpttmp[i] ?? ''));
         nberr = results.reduce((acc, cur) => acc+cur.errors, 0);
+        if (nberr < temperr) {
+          temperr = nberr;
+          minerrindice = perm.slice();
+        }
+        //inpttmp.splice(-1*nbtofill);
+      }));
+      loading(false);
+      if (minerrindice == null || new Date().getTime() > window.intperm) {
+        // emplacements d'origine (en fin de chaîne)
+        minerrindice = Array(nbtofill).fill(0).map((_,i) => inpt.length-(nbtofill-i));
       }
-    } else {
-      cwsbm.disabled = false;
-      cwchecking = false;
-      return;
+      // on a trouvé l'emplacement, on insère et on compare définitivement
+      for (let y=0; y<nbtofill; y++) {
+        inpt.splice(minerrindice[y], 0, '');
+      }
+      results = verif.map((a, i) => compareStrings(a, inpt[i] ?? ''));
+      nberr = results.reduce((acc, cur) => acc+cur.errors, 0);
     }
   }
   results.forEach(r => {
