@@ -13,7 +13,7 @@ This fork adapts [spasutto’s CW Trainer](https://github.com/spasutto/cw-traine
 ## Practice on a phone
 
 - Choose a lesson and tap **Play**. Use **Lesson keys** to enter the characters you hear. Turn it off to use your phone’s keyboard. The browser remembers your choice.
-- Open **Practice settings** to adjust groups and spacing, or select **Play my own text**. Tap the gear in the upper right to adjust audio settings. The default tone is 345 Hz.
+- In Koch mode, open **Practice settings** to adjust groups and spacing, or select **Play my own text**. Tap the gear in the upper right to adjust audio settings. The default tone is 345 Hz.
 - Tap the center button to play or pause. The side buttons skip to the previous or next word. Double-tap or hold the previous button to return to the beginning. Skipping keeps playback paused if you paused it first.
 - Tap **Check answers** to see your score. Tap a group in the results to hear it again.
 - When using the hosted page, open the gear menu and select **Save CW Trainer for offline use**. Include *Oliver Twist* if you want Free Text offline.
@@ -25,7 +25,8 @@ Choose a practice set and copy the groups you hear. Try 20–25 WPM with an effe
 **Letters** is the default. You can also choose Numbers, Symbols, Custom, Prosigns, Callsigns, Simple phrases, QSO or Free Text. Use **Custom** to pick your own characters. Free Text uses excerpts from [Oliver Twist](https://www.gutenberg.org/ebooks/730) by Charles Dickens.
 
 ### Simple mode
-Tap **Play character** and enter the character you hear. A correct answer plays the next character. Tap **Replay character** or press space to listen again.
+
+Use **Focus on mistakes** beside WPM to hear missed characters more often. Tap **Play character** and enter the character you hear. A correct answer plays the next character. Tap **Replay character** or press space to listen again.
 
 ## Commands
 *Note* : some of these shortcuts might needs the usage of <kbd>ctrl</kbd> key if input has focus

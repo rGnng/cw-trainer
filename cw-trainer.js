@@ -1607,17 +1607,6 @@ async function updateValues() {
   cwplayer.PreDelay = cw_options.simple_mode || cw_options.freelisten ? 0.05 : 2;
   iptfree.value = cwtext.value = '';
   replay.textContent = 'Play character';
-  getElements("label[for='seleffwpm'], #seleffwpm").forEach(e => {
-    e.disabled = cw_options.simple_mode;
-    let title = e.title;
-    let dtext = ' - ineffective in Simple mode';
-    if (e.title.endsWith(dtext)) {
-      e.title = e.title.substring(0, e.title.indexOf(dtext));
-    }
-    if (cw_options.simple_mode) {
-      e.title = e.title + dtext;
-    }
-  });
   cw_options.lesson = Number(sellesson.value) || LSN_LETTERS;
   cwplayer.WPM = cw_options.wpm = parseInt(selwpm.value, 10);
   cwplayer.EffWPM = cw_options.eff = parseInt(seleffwpm.value, 10);
@@ -1654,7 +1643,11 @@ async function updateValues() {
   cwsbm.hidden = cw_options.freelisten || cw_options.simple_mode;
   cwtext.placeholder = cw_options.freelisten ? 'Type text to play' : 'Type what you hear';
   lessonrow.hidden = sellesson.disabled;
-  kochoptions.hidden = cw_options.simple_mode;
+  practiceoptions.hidden = cw_options.simple_mode;
+  chkwrandwrapper.hidden = !cw_options.simple_mode;
+  seleffwpm.hidden = seleffwpm.labels[0].hidden = cw_options.simple_mode;
+  cwplayer.configfields.EffWPM.parentElement.hidden = cw_options.simple_mode;
+  cwplayer.configfields.EWS.parentElement.hidden = cw_options.simple_mode;
   zonerestext.innerHTML = '';
   zonefree.style.display = cw_options.simple_mode?'block':'none';
   zonekoch.hidden = cw_options.simple_mode;
@@ -1668,8 +1661,6 @@ async function updateValues() {
   grplen.disabled = sellesson.value >= LSN_PROSIGNS;
   grplen.title = grplen.disabled ? 'disabled in this mode' : '';
   grplen.previousElementSibling.title = grplen.title;
-  chkfreelistenwrapper.style.display = cw_options.simple_mode ? 'none':'block';
-  chkwrandwrapper.style.display = cw_options.simple_mode ? 'block':'none';
   cwsbm.disabled = cw_options.freelisten;
   simplemode_starttime = 0;
   const mode = cw_options.simple_mode ? 'simple' : 'koch';
