@@ -1,4 +1,7 @@
 # CW-Trainer
+
+**[Open CW Trainer](https://rgnng.github.io/cw-trainer/)**
+
 Offline morse code (CW) trainer based on Koch method. Inspired by the great [LCWO.net](https://lcwo.net/)
 
 This fork adapts [spasutto’s CW Trainer](https://github.com/spasutto/cw-trainer) for touch screens. Open `cw-trainer.html` in a browser, or serve the repository as a static site. For a local preview, run `python3 -m http.server 8000` and open [the trainer](http://localhost:8000/cw-trainer.html).
