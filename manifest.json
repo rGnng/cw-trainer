@@ -12,8 +12,8 @@
         "type": "image/png"
       }
     ],
-    "start_url": "https://spasutto.github.io/cw-trainer/cw-trainer.html",
+    "start_url": "./cw-trainer.html",
     "display": "standalone",
-    "theme_color": "#00A2E8",
-    "background_color": "#ffffff"
+    "theme_color": "#f3f6f9",
+    "background_color": "#f3f6f9"
   }

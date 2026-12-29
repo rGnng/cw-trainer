@@ -1,20 +1,24 @@
 # CW-Trainer
 Offline morse code (CW) trainer based on Koch method. Inspired by the great [LCWO.net](https://lcwo.net/)
 
-The tool is available online :  [[cw-trainer]](https://spasutto.github.io/cw-trainer/cw-trainer.html)  . Save it for offline use by clicking on the "floppy" icon.
+This fork adapts [spasutto’s CW Trainer](https://github.com/spasutto/cw-trainer) for touch screens. Open `cw-trainer.html` in a browser, or serve the repository as a static site. For a local preview, run `python3 -m http.server 8000` and open [the trainer](http://localhost:8000/cw-trainer.html).
 
-Just hit the "play" button and try to write the letters you copy. When the player stops click "verify". If your score is > 90% you can move on to the next lesson.
 <p align="center">
-  <a href="images/screenshot.png"><img src="images/screenshot.png" style="max-height: 320px" title="screenshot"></a>
+  <a href="images/screenshot.png"><img src="images/screenshot.png" width="300" alt="CW Trainer on a phone with lesson keys K and M"></a>
 </p>
 
-## Use
-You can use the tool [online](https://spasutto.github.io/cw-trainer/cw-trainer.html) or click on the floppy disk icon to save it on your disk or smartphone, then you're free to practice anywhere without GSM coverage.
+## Practice on a phone
+
+- Choose a lesson and tap **Play**. Use **Lesson keys** to enter the characters you hear. Turn it off to use your phone’s keyboard. The browser remembers your choice.
+- Open **Practice settings** to adjust groups, spacing and recent-letter emphasis, or select **Play my own text**. The gear on the player opens audio settings.
+- Tap **Check answers** to see your score. Tap a group in the results to hear it again.
+- When using the hosted page, tap the download icon next to the daily timer to save an offline HTML file. Include *Oliver Twist* if you want Free Text offline. The download icon inside the player saves the exercise audio.
 
 ### Koch method
-Start with lesson 1, adjust the tonality to your hearing preference, set the WPM to a value between 20 and 25 Words per minute and the Effective speed somewhere between 10 and the WPM speed. Relax, concentrate on your keyboard/paper and hit the "play" button. Try to write the letters you copy, don't try to decode already sent ones, just write the current symbol. When the player stops click "verify" ; If your score is > 90% you can move on to the next lesson.
 
-If it's too hard you can decrease the "Eff. WPM" to whatever you want. You can also increase the "extra word spacing" : it's a time in seconds wich is added to the natural space between words
+Start with lesson 1. Try 20–25 WPM with an effective speed of 10 WPM. Listen for each character and write it down as you hear it. A score of 90% or higher unlocks the **Next lesson** button.
+
+To slow down the exercise, lower **Eff. WPM** or increase **Extra word spacing** in seconds.
 
 There are 40 lessons consisting in letters/symbols and 9 additional lessons :
  - Letters
@@ -28,7 +32,7 @@ There are 40 lessons consisting in letters/symbols and 9 additional lessons :
  - Free text : Randomly picked portions of Oliver Twist (by Charles Dickens, thanks to [Project Gutenberg](https://www.gutenberg.org/ebooks/730) !)
 
 ### Simple mode
-Type the letter you just heard till success then prepare for the next one. Press space to hear again the current letter
+Tap **Play character** and enter the character you hear. A correct answer plays the next character. Tap **Replay character** or press space to listen again.
 
 ### Learn mode
 Type a letter/symbol and it will be played in morse, displayed in dots and dashes and also spelled out loud in the current browser defined language (if your browser [support speech synthesis](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis#browser_compatibility). Note also that speech synthesis on Android/iOS **[doesn't work very well](https://talkrapp.com/speechSynthesis.html)**).
@@ -45,12 +49,12 @@ Type a letter/symbol and it will be played in morse, displayed in dots and dashe
 
 ## Reuse
 
-The `CWPlayer` and `MorsePlayer` classes (defined in [morseplayer.js](https://github.com/spasutto/cw-trainer/blob/main/morseplayer.js)) can be reused :
+The `CWPlayer` and `MorsePlayer` classes (defined in [morseplayer.js](morseplayer.js)) can be reused :
 
 ### CWPlayer
 `CWPlayer` is the back-end of cw-trainer, in charge of the text-to-morse transcription and sound generation.
 
-More infos [here](cwplayer.md) & [samples here](https://spasutto.github.io/cw-trainer/samples.html)
+More infos [here](cwplayer.md) & [samples here](samples.html)
 ```html
   <script src="morseplayer.js"></script>
   <textarea id="cwtext" rows="4" cols="43" spellcheck="false">CQ CQ CQ DE F8XYZ K</textarea><br>
@@ -83,7 +87,7 @@ More infos [here](cwplayer.md) & [samples here](https://spasutto.github.io/cw-tr
 ### MorsePlayer
 `MorsePlayer` is the "morse media player" HTML control used in cw-trainer (visible in Koch's tab).
 
-More infos [here](morseplayer.md) & [samples here](https://spasutto.github.io/cw-trainer/samples.html)
+More infos [here](morseplayer.md) & [samples here](samples.html)
 ```html
   <script src="morseplayer.js"></script>
   <style>

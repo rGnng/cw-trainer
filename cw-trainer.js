@@ -2,7 +2,7 @@ const SVG_INACTIF = 'svg_inactif';
 const HASHSEP = '_';
 const DIT_SYMBOL = '<svg viewBox="0 0 150 100" height="22px" xmlns="http://www.w3.org/2000/svg"><circle cx="75" cy="50" r="50" /></svg>';
 const DAH_SYMBOL = '<svg viewBox="0 0 260 100" height="22px" xmlns="http://www.w3.org/2000/svg"><rect x="25" width="210" height="100" rx="15" /></svg>';
-const FREETEXT_URL = 'https://raw.githubusercontent.com/spasutto/cw-trainer/main/freetext/CharlesDickens-OliverTwist.txt';
+const FREETEXT_URL = './freetext/CharlesDickens-OliverTwist.txt';
 const MINIFIER_URLS = ['https://cdn.jsdelivr.net/npm/source-map@0.7.3/dist/source-map.js', 'https://cdn.jsdelivr.net/npm/terser/dist/bundle.min.js'];
 const COMPRESS_URL = 'https://unpkg.com/fflate@0.8.2';
 const BASE64_URL = 'https://cdn.jsdelivr.net/npm/js-base64@3.7.7/base64.min.js';
@@ -308,6 +308,7 @@ async function generateFreeText(minlength = 60, maxlength = 150) {
     }
     if (typeof text !== 'string' || text.length <= minlength) {
       alert('Unable to load free text (no internet connection ?)');
+      loading(false);
       window.freetext = null;
       return null;
     }
@@ -495,23 +496,24 @@ function formatTestString({ str1, str2, sequences }) {
   html += gap(str1.slice(i), str2.slice(j));
   return html;
 }
-function key(value) {
-  if (overlayloading.style.display==='flex') return;
-  if (cw_options.simple_mode) {
-    iptfree.value=value;
-    iptfree.focus();
+function enterKey(value) {
+  if (cwchecking || window.isLoading) return;
+  if (cw_options.simple_mode || cw_options.learn_mode) {
+    const input = cw_options.simple_mode ? iptfree : iptlearn;
+    if (cw_options.learn_mode && value !== ' ') lastkey = value;
+    input.value = value;
     verifyCW();
-  } else if (cw_options.learn_mode) {
-    iptlearn.value=value;
-    lastkey = value;
-    iptlearn.focus();
-    verifyCW();
-  } else {
-    let sels = cwtext.selectionStart+1;
-    cwtext.value = cwtext.value.substring(0, cwtext.selectionStart) + value + cwtext.value.substring(cwtext.selectionEnd);
-    cwtext.focus();
-    cwtext.selectionEnd = cwtext.selectionStart = sels;
+    return;
   }
+  let start = cwtext.selectionStart;
+  const end = cwtext.selectionEnd;
+  if (value === '' && start === end) {
+    const prosign = cwtext.value.slice(0, start).match(/{[A-Z]+}$/i);
+    start = Math.max(0, start - (prosign ? prosign[0].length : 1));
+  }
+  cwtext.setRangeText(value, start, end, 'end');
+  cwtext.dispatchEvent(new Event('input', {bubbles: true}));
+  if (cwtext.selectionEnd === cwtext.value.length) cwtext.scrollTop = cwtext.scrollHeight;
 }
 var fact = [];
 function factorial(n) {
@@ -605,13 +607,6 @@ async function trySpeak(letter) {
     }
   });
 }
-function percColor_og(perc) {
-  let op = Math.trunc(50+perc/2);
-  perc/=100;
-  let r = Math.trunc(255-perc*255);
-  let g = Math.trunc(127+perc*128);
-  return `rgb(${r} ${g} 0 / ${op}%)`;
-}
 function coefColor_rg(coef, opacity) {
   let r = Math.trunc(Math.min(255, 510-coef*510));
   let g = Math.trunc(coef*200);
@@ -626,21 +621,9 @@ function updateStatus() {
     time = Math.round(session.time);
     time += ` second${time>1?'s':''}`;
   }
-  let statushtml = ` | <span id="sessionelm" title="Session time : ${time} (${Math.trunc(perc)}% of a 15 minutes/day goal)">&#x231A;`;
-  perc = Math.min(100, perc);
-  let color = percColor_og(perc);
-  statushtml += `<span style="border:solid 1px black;padding:0px;display: inline-block;width: 20px;">
-    <span style="background-color: ${color};height: 8px;width:${Math.round(perc*10)/10}%;display: inline-block;float: left;"></span></span>
-  </span>`;
-  sessionstatus.innerHTML = statushtml;
-  getElements('#sessionelm')[0].addEventListener("click", getSessionsStats);
-}
-function getSessionsStats() {
-  if (window.mobile) {
-    alert(getElements('#sessionelm')[0].title);
-  } else {
-    console.log('sessions', sessions);
-  }
+  sessionstatus.title = `Today: ${time} (${Math.trunc(perc)}% of a 15-minute goal)`;
+  sessionstatus.textContent = `${Math.floor(session.time/60)} / 15 min`;
+  sessionstatus.style.setProperty('--progress', Math.min(100, perc) + '%');
 }
 function getSession() {
   if (typeof sessions !== 'object') {
@@ -709,8 +692,7 @@ async function verifySimple(e) {
   let updateStats = () => zoneresultfree.innerHTML = `Success rate : ${round(100*(freetotal-freeerr)/freetotal, 1)}% (${window.freetotal} symbols)`;
   let cwcar = iptfree.value;
   iptfree.value = '';
-  zoneresultfree.classList.remove('blinking');
-  if (zoneresultfree.innerHTML.startsWith('Press')) zoneresultfree.innerHTML = '';
+  replay.textContent = 'Replay character';
   iptfree.classList.add('nocarret');
   if (cw_options.freelisten || cwcar==' ') {
     cwplayer.stop();
@@ -720,7 +702,7 @@ async function verifySimple(e) {
       iptfree.classList.remove('blue');
       iptfree.classList.remove('nocarret');
       iptfree.value = '';
-      iptfree.focus();
+      if (!window.mobile) iptfree.focus();
       cwchecking = false;
     });
     return;
@@ -817,7 +799,7 @@ async function verifySimple(e) {
     zoneresultfree.innerHTML += `<div>${h}</div>`;
   }
 
-  iptfree.focus();
+  if (!window.mobile) iptfree.focus();
 }
 async function verifyKoch(e) { // KOCH MODE
   if (cw_options.freelisten) {
@@ -939,8 +921,8 @@ async function verifyKoch(e) { // KOCH MODE
   let restable = '<table><th>original</th><th>input</th><th>copy</th>';
   let barcol = (per, col) => `<div style="width: ${per}%;background-color: ${col};">&nbsp;</div>`;
   results.forEach(r => {
-    restable += `<tr><td><span><a href="#" title="listen" name="listen" onclick="listen('${r.str1.replaceAll('<BR>', ' ').replaceAll('\'', '\\\'').replaceAll('"', '&quot;')}', this);">${r.str1}</a></span></td>`;
-    restable += `<td><a href="#" title="listen" name="listen" onclick="listen('${r.str2.replaceAll('\'', '\\\'').replaceAll('"', '&quot;')}', this);">${r.str2html}</a></td>`;
+    restable += `<tr><td><span><a href="#" title="listen" name="listen" onclick="listen('${r.str1.replaceAll('<BR>', ' ').replaceAll('\'', '\\\'').replaceAll('"', '&quot;')}', this);return false;">${r.str1}</a></span></td>`;
+    restable += `<td><a href="#" title="listen" name="listen" onclick="listen('${r.str2.replaceAll('\'', '\\\'').replaceAll('"', '&quot;')}', this);return false;">${r.str2html}</a></td>`;
     let color = coefColor_rg(r.kqual, 0.3);
     let kqual = Math.round(r.kqual*100);
     restable += `<td title="${kqual}% copy">${barcol(100, coefColor_rg(r.kqual, 0.1))}${barcol(kqual, color)}${r.sequences.reduce((a,c) => a+=c.text.replaceAll(' ','').length, 0)}</td></tr>`;
@@ -948,9 +930,11 @@ async function verifyKoch(e) { // KOCH MODE
   restable += '</table>';
   zonerestext.innerHTML += restable;
 
-  retrynxt.style.display = cw_options.lesson <= KOCHCARS.length-1 && perc>=90?'inline-block':'none';
-  zoneresult.style.display = 'inline-block';
-  keyboard.style.display = 'none';
+  retrynxt.hidden = cw_options.lesson >= KOCHCARS.length || perc < 90;
+  zoneresult.hidden = false;
+  zonedkb.hidden = cwsbm.hidden = true;
+  updateKeyboard();
+  zoneresult.scrollIntoView({block: 'nearest'});
   cwsbm.disabled = false;
   cwchecking = false;
 }
@@ -1029,6 +1013,7 @@ async function selfDownload() {
     ot = window.freetext;
   }
   if (!window.cwt_packed) {
+    page = page.replace(/<link rel="manifest"[^>]*>/i, '');
     const regstyle = /<link\s+[^>]*href\s*=\s*"([^"]+)"[^>]*>\s*\r?\n?/gi;
     let css = '';
     let occ = [...page.matchAll(regstyle)];
@@ -1103,17 +1088,37 @@ async function selfDownload() {
   download(page);
   loading(false);
 }
-function generateKeyboard() {
-  keyboard.innerHTML = '';
-  let keybhtml = '';
-  Object.keys(CWPlayer.morse).forEach(c => {
-    if ((c>='A'&&c<='Z') || c==' ' || c=='\u00b6') return;
-    else if (c == '"') c = '&quot;';
-    keybhtml += `<input type="button" value="${c}">`;
-    if (c == '9') keybhtml += '<BR>';
-  });
-  keyboard.innerHTML = keybhtml;
-  getElements('#keyboard input').forEach(i => i.onclick=key.bind(i, i.value));
+function lessonKeys() {
+  const {lesson, learn_mode, freelisten, customset, simple_mode} = cw_options;
+  if (learn_mode) return [...ALPHA, ...NUMBERS, ...SYMBOLS];
+  if (freelisten || lesson >= LSN_CALLSIGNS) return [...ALPHA, ...NUMBERS, ...SYMBOLS, '{', '}'];
+  if (lesson < LSN_LETTERS) return KOCHCARS.slice(0, lesson + 1);
+  if (lesson === LSN_LETTERS) return [...ALPHA];
+  if (lesson === LSN_NUMBERS) return [...NUMBERS];
+  if (lesson === LSN_SYMBOLS) return [...SYMBOLS];
+  if (lesson === LSN_PROSIGNS) return PROSIGNS;
+  return [...customset].map(decodeProsigns).filter(c => !simple_mode || c.length === 1);
+}
+
+function updateKeyboard() {
+  const single = cw_options.simple_mode || cw_options.learn_mode;
+  const enabled = usekeypad.checked && zoneresult.hidden;
+  for (const input of [cwtext, iptfree, iptlearn]) {
+    input.inputMode = enabled ? 'none' : 'text';
+  }
+  keyboard.hidden = !enabled;
+  if (!enabled) return;
+  keyboard.querySelector('.edits').hidden = single;
+  const keys = lessonKeys();
+  keygrid.replaceChildren();
+  keygrid.style.setProperty('--columns', Math.min(keys.length, keys.some(key => key.length > 1) ? 3 : 6));
+  for (const value of keys) {
+    const button = document.createElement('button');
+    button.textContent = value.replace(/[{}]/g, '') || value;
+    if (value.length > 1) button.className = 'prosign';
+    button.addEventListener('click', () => enterKey(value));
+    keygrid.appendChild(button);
+  }
 }
 function setMinMax() {
   selwpm.min = CWPlayer.MIN_WPM;
@@ -1259,15 +1264,6 @@ function isTouchDevice() {
      (navigator.maxTouchPoints > 0) ||
      (navigator.msMaxTouchPoints > 0));
 }
-function showKeyboard(evt) {
-  if (disablekb.checked || zoneresult.style.display=='block') return;
-  keyboard.style.display = 'block';
-}
-function hideKeyboard(evt) {
-  // on ne ferme pas le clavier dans ce cas
-  if (evt && (keyboard.contains(evt.relatedTarget) || evt.relatedTarget?.type=='button')) return;
-  keyboard.style.display = 'none';
-}
 function loading(load=true) {
   window.isLoading = !!load;
   if (typeof load === 'string') loadingzone.innerHTML= load;
@@ -1296,18 +1292,18 @@ function cleanCustomset(cs) {
   return cs.sort().join('');
 }
 function displayCustomSet(e) {
-  let display = cscustom.style.display != 'flex';
-  if (typeof e == 'boolean') display = e;
-  let closing = cscustom.style.display == 'flex' && !display;
-  cscustom.style.display = display?'flex':'none';
-  overlayloading.style.display = display?'flex':'none';
+  const display = typeof e === 'boolean' ? e : !cscustom.open;
   if (!display) {
-    if (closing && current_customset.length && current_customset != cw_options.customset) {
+    if (!cscustom.open) return;
+    cscustom.close();
+    if (current_customset && current_customset !== cw_options.customset) {
       cw_options.customset = current_customset;
       updateValues();
     }
     return;
   }
+  current_customset = cw_options.customset;
+  cscustom.showModal();
   let cats = [
     [ALPHA.split(''),'Alpha'],
     [NUMBERS.split(''),'Numbers'],
@@ -1397,7 +1393,7 @@ window.addEventListener("load", async () => {
   getElements('*[id]').forEach(e => {
     window[e.id] = e;
   });
-  window.modelinks = getElements("a[name='modes']");
+  window.modelinks = getElements("button[name='modes']");
   setMinMax();
   let grplen_options = '';
   for (let i=1; i<=MAX_GROUP_LEN; i++) {
@@ -1415,7 +1411,8 @@ window.addEventListener("load", async () => {
   cwplayer.addEventListener('play', () => {
     // on ne focus le texte que si on vient de démarrer la lecture, qu'on est en mode normal et qu'on est pas en train d'écouter un résultat
     if (!cw_options.simple_mode && !cw_options.learn_mode && !cw_options.freelisten && !getElements('a[name="listen"].active').length && cwplayer.CurrentTime < 0.5) {
-      cwtext.focus();
+      if (!usekeypad.checked || !window.mobile) cwtext.focus();
+      if (window.mobile) practice.scrollIntoView({block: 'nearest'});
     }
     lastplaystart = new Date().getTime()/1000 + (cwplayer.CurrentTime<cwplayer.PreDelay ? cwplayer.PreDelay-cwplayer.CurrentTime : 0);
   });
@@ -1470,26 +1467,28 @@ window.addEventListener("load", async () => {
       newexercice = true;
     }
   });
-  // sur les périphériques à clavier virtuel on rajoute un autre clavier pour les touches spéciales
-  // difficilement accessibles sur les claviers virtuels (soft keyboards)
-  if (window.mobile = isTouchDevice()) {
-    generateKeyboard();
-    zonedkb.style.display = 'initial';
-    if (document.activeElement === cwtext || document.activeElement === iptfree || document.activeElement === iptlearn) {
-      showKeyboard();
+  window.mobile = isTouchDevice();
+  usekeypad.checked = window.mobile;
+  try {
+    const preference = localStorage.getItem('lessonKeys');
+    if (preference !== null) usekeypad.checked = preference === 'true';
+  } catch (err) {}
+  usekeypad.addEventListener('change', () => {
+    try { localStorage.setItem('lessonKeys', usekeypad.checked); } catch (err) {}
+    updateKeyboard();
+    if (!usekeypad.checked) {
+      (cw_options.simple_mode ? iptfree : cw_options.learn_mode ? iptlearn : cwtext).focus();
     }
-    cwtext.addEventListener("focus", showKeyboard);
-    iptfree.addEventListener("focus", showKeyboard);
-    iptlearn.addEventListener("focus", showKeyboard);
-    cwtext.addEventListener("focusout", hideKeyboard);
-    iptfree.addEventListener("focusout", hideKeyboard);
-    iptlearn.addEventListener("focusout", hideKeyboard);
-  }
-  cwtext.addEventListener("focusout", () => {cwtext.value=CWPlayer.cleanText(cwtext.value);});
+  });
+  // Keep the selection intact when tapping a key after moving the caret.
+  keyboard.addEventListener('mousedown', e => e.preventDefault());
+  spacekey.addEventListener('click', () => enterKey(' '));
+  backspace.addEventListener('click', () => enterKey(''));
+  replay.addEventListener('click', () => enterKey(' '));
   modelinks.forEach(a => {
     a.addEventListener('click', (e) => {
       e.preventDefault();
-      let mode = e?.srcElement?.dataset.mode;
+      let mode = a.dataset.mode;
       if ((mode == 'simple' && cw_options.simple_mode) || (mode == 'learn' && cw_options.learn_mode) || (mode == 'koch' && !cw_options.simple_mode && !cw_options.learn_mode)) return false;
       cw_options.simple_mode = mode == 'simple';
       cw_options.learn_mode = mode == 'learn';
@@ -1507,14 +1506,34 @@ window.addEventListener("load", async () => {
     if (window.localStorage) localStorage.setItem("hidesmbcb", morsehidesmbcb.checked ? 1 : 0);
   }));
   customsetclosebtn.addEventListener("click", displayCustomSet);
-  selfdl.addEventListener("click", selfDownload);
-  selfdl.style.visibility = window.location.href.toLowerCase().startsWith('http') ? 'visible' : 'hidden';
-  document.addEventListener("mouseup",  onmouseup);
+  selfdl.addEventListener('click', e => {
+    e.preventDefault();
+    selfDownload();
+  });
+  selfdl.hidden = !window.location.protocol.startsWith('http');
+  for (const dialog of [csmorse, cscustom]) {
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+        if (dialog === cscustom) displayCustomSet(false);
+        else displayMorseCode(false);
+      }
+    });
+  }
+  cscustom.addEventListener('cancel', () => displayCustomSet(false));
+  sessionstatus.addEventListener('click', () => {
+    if (!window.mobile) console.log('sessions', sessions);
+    alert(sessionstatus.title);
+  });
   document.body.addEventListener("keydown",  onkeydown);
   document.body.addEventListener("keyup", onkeyup);
   sellesson.addEventListener("change", lessonchanged);
   grplen.addEventListener("change", updateValues);
-  groupsnb.addEventListener("change", updateValues);
+  groupsnb.addEventListener("change", () => {
+    groupsnb.value = Math.min(250, Math.max(1, parseInt(groupsnb.value, 10) || 1));
+    updateValues();
+  });
   selwpm.addEventListener("change", () => {
     if (!cwplayer) return;
     cwplayer.WPM = selwpm.value;
@@ -1542,7 +1561,7 @@ window.addEventListener("load", async () => {
     sellesson.value = Math.min(maxlessons, Math.max(1, parseInt(sellesson.value, 10)+1));
     lessonchanged();
   });
-  retrynxt.addEventListener("click", nxtlesson.click);
+  retrynxt.addEventListener("click", () => nxtlesson.click());
   cfgcustom.addEventListener("click", displayCustomSet);
   chkfreelisten.addEventListener("change", (e) => {
     cw_options.freelisten = chkfreelisten.checked;
@@ -1558,41 +1577,28 @@ window.addEventListener("load", async () => {
     }
     updateValues();
   });
-  cwtext.addEventListener("keyup", () => {
-    if (!cw_options.freelisten) return;
-    cwplayer.Text = cwtext.value;
+  cwtext.addEventListener('input', () => {
+    if (cw_options.freelisten) cwplayer.Text = cwtext.value;
   });
-  iptfree.addEventListener("keyup", verifyCW);
-  if (window.mobile) {
-    // pas de key ou keyCode sur Android dans keydown...
-    iptlearn.addEventListener("input", _ => {
-      if (cwchecking) return false;
-      let key = _.data == null ? '' : _.data
-      if (key.length == 1 && key != ' ')
-        lastkey = key;
+  // Software keyboards may send input without a corresponding keyup.
+  for (const field of [iptfree, iptlearn]) {
+    field.addEventListener('beforeinput', e => {
+      if (cwchecking) e.preventDefault();
     });
-    iptlearn.addEventListener("beforeinput", _ => {
-      if (cwchecking) return false;
-      iptlearn.value='';
-    });
-  } else {
-    iptlearn.addEventListener("keydown", _ => {
-      if (cwchecking) return false;
-      iptlearn.value='';
-      if (_.key.length == 1 && _.key != ' ')
-        lastkey = _.key;
+    field.addEventListener('input', e => {
+      if (e.isComposing || cwchecking || !field.value) return;
+      if (field === iptlearn) {
+        // WebKit can cancel insertion if beforeinput clears the previous letter.
+        field.value = (e.data || field.value).slice(-1);
+        if (field.value !== ' ') lastkey = field.value;
+      }
+      verifyCW();
     });
   }
-  iptlearn.addEventListener("keyup", verifyCW);
   cwtitle.addEventListener("dblclick", () => {
     cwplayer.ClearZone = !cwplayer.ClearZone;
     if (cwplayer.ClearZone) {
       message(`Cheating mode activated!`);
-    }
-  });
-  disablekb.addEventListener("change", () => {
-    if (disablekb.checked) {
-      hideKeyboard();
     }
   });
   chkweightlastletters.addEventListener("change", (e) => {
@@ -1650,11 +1656,9 @@ async function playLetter(letter) {
   await player2.play(letter);
 }
 function displayMorseCode(e) {
-  let display = csmorse.style.display != 'flex';
-  if (typeof e == 'boolean') display = e;
-  csmorse.style.display = display?'flex':'none';
-  overlayloading.style.display = display?'flex':'none';
-  if (!display) return;
+  const display = typeof e === 'boolean' ? e : !csmorse.open;
+  if (!display) return csmorse.close();
+  csmorse.showModal();
   if (morsecscnt.innerText.trim().length <= 0) {
     //ALPHA NUMBERS SYMBOLS
     let cs = '';
@@ -1714,7 +1718,7 @@ function displayMorseCode(e) {
         }
       });
     }
-    morsefilt.addEventListener('keyup', event => {
+    morsefilt.addEventListener('input', event => {
       let symbol = morsefilt.value.trim();
       let method = '', match = false;
       mletters.forEach(mletter => {
@@ -1774,14 +1778,6 @@ function displayMorseCode(e) {
     };
     elms.forEach(classSelector);
   });
-  if (mobile) {
-    morsecscnt.classList.add('mobile');
-  }
-  return false;
-}
-function onmouseup(e) {
-  if (csmorse.style.display == 'flex' && !cheatsheet.contains(e.target) && !csmorse.contains(e.target)) displayMorseCode(false);
-  if (cscustom.style.display == 'flex' && !cscustom.contains(e.target) && !sellesson.contains(e.target)) displayCustomSet(false);
 }
 function onkeydown(e) {
   if (!cwplayer) return;
@@ -1793,14 +1789,14 @@ function onkeydown(e) {
       'End' : keycodes.scrollend, 'Home' : keycodes.scrolltop,
       'ArrowLeft' : keycodes.left, 'ArrowUp' : keycodes.up, 'ArrowRight' : keycodes.right, 'ArrowDown' : keycodes.down, 'F1' : keycodes.f1 };
   // on pause via ctrl-space si on est en train de saisir sinon directement space
-  let isPlayKeybCtrlOk = e.ctrlKey || !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+  let isPlayKeybCtrlOk = e.ctrlKey || !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'SUMMARY', 'MORSE-PLAYER'].includes(document.activeElement.tagName);
   keyCode = keyCode || keynames[e.code];
   if (keyCode == keycodes.escape) {
     displayMorseCode(false);
     displayCustomSet(false);
     e.preventDefault();
   } else if (keyCode == keycodes.f1) {
-    if (cscustom.style.display !== 'flex') {
+    if (!cscustom.open) {
       displayMorseCode(true);
       e.preventDefault();
     }
@@ -1892,7 +1888,7 @@ function onkeyup(e) {
 }
 async function updateValues() {
   if (!cwplayer) return;
-  if (cwplayer.Playing) cwplayer.stop();
+  if (cwplayer.Playing || cwplayer.Paused) cwplayer.stop();
   getElements('#sellesson>option').forEach(o => {
     if (o.value < LSN_PROSIGNS) return;
     o.disabled = cw_options.simple_mode;
@@ -1901,9 +1897,15 @@ async function updateValues() {
   if (cw_options.simple_mode && sellesson.value > LSN_CUSTOM) {
     sellesson.value = LSN_CUSTOM;
   }
+  // A prosign-only custom set cannot supply a single-character answer.
+  if (cw_options.simple_mode && sellesson.value == LSN_CUSTOM &&
+      ![...cw_options.customset].some(c => decodeProsigns(c).length === 1)) {
+    message('Choose at least one single character for Simple mode.');
+    sellesson.value = LSN_LETTERS;
+  }
   cwplayer.PreDelay = cw_options.learn_mode || cw_options.simple_mode || cw_options.freelisten ? 0.05 : 2;
   iptfree.value = cwtext.value = '';
-  zoneresultfree.classList.add('blinking');
+  replay.textContent = 'Play character';
   getElements("label[for='seleffwpm'], #seleffwpm").forEach(e => {
     e.disabled = cw_options.simple_mode || cw_options.learn_mode;
     let title = e.title;
@@ -1947,18 +1949,28 @@ async function updateValues() {
   cfgcustom.disabled = sellesson.disabled = cw_options.freelisten || cw_options.learn_mode;
   nxtlesson.disabled = cw_options.lesson >= maxlessons || sellesson.disabled;
   prevlesson.disabled = cw_options.lesson <= 1 || sellesson.disabled;
-  zoneresult.style.display = 'none';
+  zoneresult.hidden = true;
+  zonedkb.hidden = false;
+  cwsbm.hidden = cw_options.freelisten || cw_options.learn_mode || cw_options.simple_mode;
+  cwtext.placeholder = cw_options.freelisten ? 'Type text to play' : 'Type what you hear';
+  lessonrow.hidden = sellesson.disabled;
+  practiceoptions.hidden = cw_options.learn_mode;
+  kochoptions.hidden = cw_options.simple_mode;
   zonerestext.innerHTML = '';
   zonefree.style.display = cw_options.simple_mode?'block':'none';
-  zonekoch.style.display = !cw_options.simple_mode&&!cw_options.learn_mode?'block':'none';
+  zonekoch.hidden = cw_options.simple_mode || cw_options.learn_mode;
   zonelearn.style.display = cw_options.learn_mode?'block':'none';
-  zonewords.style.display = sellesson.value < LSN_QSO?'block':'none';
+  zonewords.hidden = sellesson.value >= LSN_QSO || cw_options.freelisten;
+  groupsummary.textContent = '';
+  if (!cw_options.simple_mode && !zonewords.hidden) {
+    groupsummary.textContent = `${groupsnb.value} group${groupsnb.value === '1' ? '' : 's'}`;
+    if (sellesson.value < LSN_PROSIGNS) groupsummary.textContent += ' × ' + grplen.selectedOptions[0].text;
+  }
   zonetrainer.classList[sellesson.value == LSN_CUSTOM ? 'add':'remove']('lessoncustom');
   grplen.disabled = sellesson.value >= LSN_PROSIGNS;
   grplen.title = grplen.disabled ? 'disabled in this mode' : '';
   grplen.previousElementSibling.title = grplen.title;
   chkweightlastletterswrapper.style.display = !cw_options.learn_mode && !cw_options.freelisten && sellesson.value < LSN_LETTERS?'block':'none';
-  chkfreelistenwrapper.style.visibility = !cw_options.learn_mode && !cw_options.simple_mode?'visible':'hidden';
   chkfreelistenwrapper.style.display = cw_options.simple_mode ? 'none':'block';
   chkwrandwrapper.style.display = cw_options.simple_mode ? 'block':'none';
   speechvoices.style.display = window.anyvoice && cw_options.learn_mode?'block':'none';
@@ -1969,13 +1981,11 @@ async function updateValues() {
     || (a.dataset.mode == 'koch' && !cw_options.simple_mode && !cw_options.learn_mode)
     || (a.dataset.mode == 'learn' && cw_options.learn_mode)) a.classList.add('active');
     else a.classList.remove('active');
+    a.setAttribute('aria-pressed', a.classList.contains('active'));
   });
-  if (cw_options.simple_mode) {
-    iptfree.focus();
-  } else if (cw_options.learn_mode) {
-    iptlearn.focus();
-  } else {
-    cwtext.focus();
+  updateKeyboard();
+  if (!window.mobile && !cscustom.open) {
+    (cw_options.simple_mode ? iptfree : cw_options.learn_mode ? iptlearn : cwtext).focus();
   }
   saveParams();
 
@@ -1984,7 +1994,7 @@ async function updateValues() {
     zoneresultfree.innerHTML = '';
     return;
   }
-  zoneresultfree.innerHTML = 'Press space to hear first character';
+  zoneresultfree.innerHTML = window.mobile ? '' : 'Press space to hear the character';
   window.freeerr = 0;
   window.freetotal = 1;
   window.freefirsttry = true;

@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1, interactive-widget=resizes-content"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"/>
+    <meta name="theme-color" content="#f3f6f9">
     <title>CW Trainer</title>
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" type="image/x-icon" href="cw-trainer.ico">
@@ -11,135 +12,176 @@
     <link rel="stylesheet" href="cw-trainer.css">
   </head>
 <body>
-  <div id="zonetrainer">
-    <div id="toaster"></div>
+  <main id="zonetrainer">
+    <div id="toaster" role="status"></div>
     <div class="overlay" id="overlayloading">
-      <div id="loadingzone">Loading...</div>
+      <div id="loadingzone" role="status">Loading…</div>
     </div>
-    <div id="csmorse" class="overlay popup hidesmb">
-      <span id="morseclosebtn" class="bulle olclosebtn" title="close">X</span>
+    <dialog id="csmorse" class="hidesmb" aria-labelledby="morsetitle">
+      <header>
+        <h2 id="morsetitle">Cheat sheet</h2>
+        <button id="morseclosebtn" aria-label="Close">×</button>
+      </header>
       <div id="morsecscnt" class="popup-cnt"></div>
-      <input type="text" id="morsefilt" pattern="[.\-]*" title="filter symbols">
-      <div id="morsehidesmb"><input type="checkbox" id="morsehidesmbcb" title="hide morse representation" checked><label for="morsehidesmbcb">hide morse representation</label></div>
-    </div>
-    <div id="cscustom" class="overlay popup">
-      <span id="customsetclosebtn" class="bulle olclosebtn" title="close">X</span>
+      <footer>
+        <label><input type="checkbox" id="morsehidesmbcb" checked>Hide Morse code</label>
+        <input type="text" id="morsefilt" pattern="[.\-]*" aria-label="Filter by dots and dashes" placeholder=".-">
+      </footer>
+    </dialog>
+    <dialog id="cscustom" aria-labelledby="customtitle">
+      <header>
+        <h2 id="customtitle">Custom set</h2>
+        <button id="customsetclosebtn">Done</button>
+      </header>
       <div id="customsetcnt" class="popup-cnt"></div>
-      <input type="text" id="customsettext" title="Resulting symbols" disabled>
-    </div>
-    <div id="zonemain">
-      <table>
-        <tr>
-          <td colspan="2">
-            <h2 id="cwtitle">CW Trainer</h2><a href="#" id="selfdl" title="save CW Trainer for offline use">&#x0001f4be;</a>
-          </td>
-          <td>
-            <label for="sellesson">Lesson : </label>
-            <input type="button" id="prevlesson" value="&lt;"><select id="sellesson">
-              <option value='1'>1 - K, M</option><option value='2'>2 - U</option><option value='3'>3 - R</option><option value='4'>4 - E</option><option value='5'>5 - S</option><option value='6'>6 - N</option><option value='7'>7 - A</option><option value='8'>8 - P</option><option value='9'>9 - T</option><option value='10'>10 - L</option><option value='11'>11 - W</option><option value='12'>12 - I</option><option value='13'>13 - .</option><option value='14'>14 - J</option><option value='15'>15 - Z</option><option value='16'>16 - =</option><option value='17'>17 - F</option><option value='18'>18 - O</option><option value='19'>19 - Y</option><option value='20'>20 - ,</option><option value='21'>21 - V</option><option value='22'>22 - G</option><option value='23'>23 - 5</option><option value='24'>24 - /</option><option value='25'>25 - Q</option><option value='26'>26 - 9</option><option value='27'>27 - 2</option><option value='28'>28 - H</option><option value='29'>29 - 3</option><option value='30'>30 - 8</option><option value='31'>31 - B</option><option value='32'>32 - ?</option><option value='33'>33 - 4</option><option value='34'>34 - 7</option><option value='35'>35 - C</option><option value='36'>36 - 1</option><option value='37'>37 - D</option><option value='38'>38 - 6</option><option value='39'>39 - 0</option><option value='40'>40 - X</option>
-              <option value='41'>Letters</option>
-              <option value='42'>Numbers</option>
-              <option value='43'>Symbols</option>
-              <option value='44'>Custom Set</option>
-              <option value='45'>Prosigns</option>
-              <option value='46'>Callsigns</option>
-              <option value='47'>Simple phrases</option>
-              <option value='48'>QSO</option>
-              <option value='49'>Free Text</option>
-            </select><input type="button" id="cfgcustom" value="?" title="Define custom set characters"><input type="button" id="nxtlesson" value="&gt;">
-          </td>
-        </tr>
-      </table>
-      <table class="zonecontrols" cellspacing="0">
-        <tr>
-          <td>
-            <label for="selwpm" title="Word Per Minute">WPM</label>
-          </td>
-          <td class="rightborder">
-            <input type="number" id="selwpm" title="Word Per Minute">
-          </td>
-          <td>
-            <div id="chkweightlastletterswrapper" class="checkbox-wrapper" title="more likely to hear letters of the last 3 lessons">
-              <input class="switch" type="checkbox" id="chkweightlastletters">
-              <label for="chkweightlastletters">
-                <span class="switch-x-toggletext" style="width: 170px;">
-                  <span class="switch-x-unchecked"><span class="switch-x-hiddenlabel">Unchecked: </span>last letters emphasis</span>
-                  <span class="switch-x-checked"><span class="switch-x-hiddenlabel">Checked: </span>last letters emphasis</span>
-                </span>
-              </label>
-            </div>
-            <div id="speechvoices" title="voice used for spelling the played letter"><label>voice : </label><select id="selvoices"></select></div>
-          </td>
-        </tr>
-        <tr>
-          <td>
-            <label for="seleffwpm" title="Effective Word Per Minute (Farnsworth)">Eff. WPM</label>
-          </td>
-          <td class="rightborder">
-            <input type="number" id="seleffwpm" title="Effective Word Per Minute (Farnsworth)">
-          </td>
-          <td>
-            <div id="chkfreelistenwrapper" class="checkbox-wrapper" title="&quot;no stress mode&quot; : text entered will simply be played">
-              <input class="switch" type="checkbox" id="chkfreelisten">
-              <label for="chkfreelisten">
-                <span class="switch-x-toggletext" style="width: 130px;">
-                  <span class="switch-x-unchecked"><span class="switch-x-hiddenlabel">Unchecked: </span>free listen mode</span>
-                  <span class="switch-x-checked"><span class="switch-x-hiddenlabel">Checked: </span>free listen mode</span>
-                </span>
-              </label>
-            </div>
-            <div id="chkwrandwrapper" class="checkbox-wrapper" title="wrong symbols will have more probability to occur (same if you take too much time to answer !)">
-              <input class="switch" type="checkbox" id="chkwrand">
-              <label for="chkwrand">
-                <span class="switch-x-toggletext" style="width: 160px;">
-                  <span class="switch-x-unchecked"><span class="switch-x-hiddenlabel">Unchecked: </span>focus on mistakes</span>
-                  <span class="switch-x-checked"><span class="switch-x-hiddenlabel">Checked: </span>focus on mistakes</span>
-                </span>
-              </label>
-            </div>
-          </td>
-        </tr>
-      </table>
-      <div id="zonemodes">
-        <span id="lnkzone">
-          <a id="cheatsheet" href="#" title="display morse code">&#x1f50e;cheatsheet</a>
-          <span id="sessionstatus"></span>
-        </span>
-        <a href="#" name="modes" data-mode="koch" title="Koch mode : choose a length and a number of groups then try to write as many symbols as possible">Koch</a>
-        <a href="#" name="modes" data-mode="simple" title="simple mode : just type the symbol you heard">Simple</a>
-        <a href="#" name="modes" data-mode="learn" title="learn mode : type the letter to hear it">Learn</a>
+      <input type="text" id="customsettext" aria-label="Selected symbols" readonly>
+    </dialog>
+    <header class="app-header">
+      <h1 id="cwtitle">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#08786e"/>
+          <path d="M6 15v2m5-7v12m5-16v20m5-14v8m5-5v2" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        CW Trainer
+      </h1>
+      <button id="sessionstatus"></button>
+      <a href="#" id="selfdl" title="Save CW Trainer for offline use" aria-label="Save CW Trainer for offline use">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+        </svg>
+      </a>
+    </header>
+    <section id="setup" aria-label="Training options">
+      <nav id="zonemodes" aria-label="Training mode">
+        <button name="modes" data-mode="koch" title="Copy groups of characters">Koch</button>
+        <button name="modes" data-mode="simple" title="Identify one character at a time">Simple</button>
+        <button name="modes" data-mode="learn" title="Type a character to hear it">Learn</button>
+      </nav>
+      <div id="lessonrow">
+        <button id="prevlesson" aria-label="Previous lesson">‹</button>
+        <select id="sellesson" aria-label="Lesson">
+          <option value='1'>Lesson 1 · K, M</option>
+          <option value='2'>Lesson 2 · U</option>
+          <option value='3'>Lesson 3 · R</option>
+          <option value='4'>Lesson 4 · E</option>
+          <option value='5'>Lesson 5 · S</option>
+          <option value='6'>Lesson 6 · N</option>
+          <option value='7'>Lesson 7 · A</option>
+          <option value='8'>Lesson 8 · P</option>
+          <option value='9'>Lesson 9 · T</option>
+          <option value='10'>Lesson 10 · L</option>
+          <option value='11'>Lesson 11 · W</option>
+          <option value='12'>Lesson 12 · I</option>
+          <option value='13'>Lesson 13 · .</option>
+          <option value='14'>Lesson 14 · J</option>
+          <option value='15'>Lesson 15 · Z</option>
+          <option value='16'>Lesson 16 · =</option>
+          <option value='17'>Lesson 17 · F</option>
+          <option value='18'>Lesson 18 · O</option>
+          <option value='19'>Lesson 19 · Y</option>
+          <option value='20'>Lesson 20 · ,</option>
+          <option value='21'>Lesson 21 · V</option>
+          <option value='22'>Lesson 22 · G</option>
+          <option value='23'>Lesson 23 · 5</option>
+          <option value='24'>Lesson 24 · /</option>
+          <option value='25'>Lesson 25 · Q</option>
+          <option value='26'>Lesson 26 · 9</option>
+          <option value='27'>Lesson 27 · 2</option>
+          <option value='28'>Lesson 28 · H</option>
+          <option value='29'>Lesson 29 · 3</option>
+          <option value='30'>Lesson 30 · 8</option>
+          <option value='31'>Lesson 31 · B</option>
+          <option value='32'>Lesson 32 · ?</option>
+          <option value='33'>Lesson 33 · 4</option>
+          <option value='34'>Lesson 34 · 7</option>
+          <option value='35'>Lesson 35 · C</option>
+          <option value='36'>Lesson 36 · 1</option>
+          <option value='37'>Lesson 37 · D</option>
+          <option value='38'>Lesson 38 · 6</option>
+          <option value='39'>Lesson 39 · 0</option>
+          <option value='40'>Lesson 40 · X</option>
+          <option value='41'>Letters</option>
+          <option value='42'>Numbers</option>
+          <option value='43'>Symbols</option>
+          <option value='44'>Custom</option>
+          <option value='45'>Prosigns</option>
+          <option value='46'>Callsigns</option>
+          <option value='47'>Simple phrases</option>
+          <option value='48'>QSO</option>
+          <option value='49'>Free Text</option>
+        </select>
+        <button id="cfgcustom" aria-haspopup="dialog" aria-label="Edit custom set">Edit</button>
+        <button id="nxtlesson" aria-label="Next lesson">›</button>
       </div>
+      <div class="speed">
+        <label for="selwpm">WPM</label>
+        <input type="number" inputmode="numeric" id="selwpm" title="Words per minute">
+        <label for="seleffwpm">Eff. WPM</label>
+        <input type="number" inputmode="numeric" id="seleffwpm" title="Effective words per minute (Farnsworth)">
+      </div>
+      <div id="speechvoices"><label for="selvoices">Voice</label><select id="selvoices"></select></div>
+      <details id="practiceoptions">
+        <summary>Practice settings <span id="groupsummary"></span></summary>
+        <div id="kochoptions">
+          <div id="zonewords">
+            <label for="grplen">Group length</label>
+            <select id="grplen"><option value="-1">Random</option></select>
+            <label for="groupsnb">Groups</label>
+            <input type="number" inputmode="numeric" id="groupsnb" min="1" max="250">
+          </div>
+          <div class="setting">
+            <label for="selews">Extra word spacing (s)</label>
+            <input type="number" inputmode="decimal" step="0.1" id="selews">
+          </div>
+        </div>
+        <label id="chkweightlastletterswrapper"><input type="checkbox" id="chkweightlastletters">Emphasize recent letters</label>
+        <label id="chkfreelistenwrapper"><input type="checkbox" id="chkfreelisten">Play my own text</label>
+        <label id="chkwrandwrapper"><input type="checkbox" id="chkwrand">Focus on mistakes</label>
+      </details>
+    </section>
+    <section id="practice" aria-label="Practice">
       <div id="zonefree" style="display:none">
-        <input type="text" id="iptfree" maxlength="1" autocomplete="off" spellcheck="false" autocorrect="off">
-        <div id="zoneresultfree" title="statistics"></div>
+        <button id="replay" class="primary">Play character</button>
+        <input type="text" id="iptfree" aria-label="Heard character" maxlength="1" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off">
+        <div id="zoneresultfree" aria-live="polite" title="Statistics"></div>
       </div>
       <div id="zonekoch">
-        <label for="selews" title="extra space between words (seconds)">Extra word space : </label>
-        <input type="number" step="0.1" id="selews" title="extra space between words (seconds)"><small title="seconds">&nbsp;(s)</small>
-        <div id="zonewords">
-          <label for="grplen">Words length : </label>
-          <select id="grplen">
-            <option value="-1">random</option>
-          </select>
-          <label for="groupsnb">Groups : </label>
-          <input type="number" id="groupsnb" min="1" max="250">
-        </div>
-        <morse-player id="cwplayer" downloadbutton="true"></morse-player>
-        <textarea id="cwtext" rows="4" cols="43" autocomplete="off" spellcheck="false" autocorrect="off"></textarea><br>
-        <input type="button" value="submit" id="cwsbm">
-        <span id="zonedkb"><input type="checkbox" id="disablekb"><label for="disablekb">disable keyboard</label></span><br>
+        <morse-player touch-controls id="cwplayer" downloadbutton="true"></morse-player>
+        <textarea id="cwtext" rows="3" aria-label="Morse transcription" placeholder="Type what you hear" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
       </div>
       <div id="zonelearn" style="display:none">
-        <input type="text" id="iptlearn" maxlength="1" autocomplete="off" spellcheck="false" autocorrect="off">
+        <input type="text" id="iptlearn" aria-label="Character to play" placeholder="Type a character" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off">
         <div id="iptlearnmorse"></div>
       </div>
-    </div>
-    <div id="zoneresult" style="display:none;">
-      <div id="zonerestext"></div>
-      <input type="button" value="retry" id="retrybtn">
-      <input type="button" value="next lesson !" id="retrynxt">
-    </div>
-  </div>
-  <div id="keyboard"></div>
+      <div class="tools">
+        <button id="cheatsheet" aria-haspopup="dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+          </svg>
+          Cheat sheet
+        </button>
+        <label id="zonedkb" hidden><input type="checkbox" id="usekeypad">Lesson keys</label>
+      </div>
+      <div id="keyboard" hidden>
+        <div id="keygrid"></div>
+        <div class="edits">
+          <button id="spacekey">Space</button>
+          <button id="backspace" aria-label="Backspace">
+            <svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 2h14v16H8l-7-8zM11 7l6 6m0-6-6 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <button id="cwsbm" class="primary">Check answers</button>
+      <section id="zoneresult" aria-label="Results" hidden>
+        <div id="zonerestext" aria-live="polite"></div>
+        <div class="actions">
+          <button id="retrybtn">Retry</button>
+          <button id="retrynxt" class="primary">Next lesson</button>
+        </div>
+      </section>
+    </section>
+  </main>
 </body>
 </html>

@@ -266,6 +266,7 @@ class CWPlayer {
   get HPFix() { return this.options.headphone_fix; }
   set HPFix(value) {
     value = CWPlayer.parsebool(value);
+    if (value === this.options.headphone_fix) return;
     this.options.headphone_fix = value;
     try {
       if (this.playing) this.stop();
@@ -505,9 +506,13 @@ class CWPlayer {
     this.osc.connect(this.gain);
     this.gain.connect(this.gainqsb);
     let termnode = this.gainqsb;
-    if (!this.options.no_noise) {
-      this.noise = new NoiseGainNode(this.context);
-      await this.noise.initAudio();
+    // AudioWorklet isn't available on plain HTTP (e.g. a phone on a LAN).
+    this.noise = null;
+    if (!this.options.no_noise && this.context.audioWorklet) {
+      const noise = new NoiseGainNode(this.context);
+      await noise.initAudio();
+      if (noise.context !== this.context) return;
+      this.noise = noise;
       this.noise.quantity.value = 0;
       termnode = this.noise;
       this.gainqsb.connect(this.noise);
@@ -986,6 +991,7 @@ class MorsePlayer extends HTMLElement {
 
     const wrapper = document.createElement("div");
     wrapper.id="player";
+    wrapper.setAttribute("part", "player");
 
     const czwrapper = document.createElement("div");
     czwrapper.id="czwrapper";
@@ -997,6 +1003,7 @@ class MorsePlayer extends HTMLElement {
 
     const configzone = document.createElement("div");
     configzone.id="configzone";
+    configzone.setAttribute("part", "settings");
     const configzonecont = document.createElement("div");
     configzone.appendChild(configzonecont);
     let cfghtml = `<span><label for="val_WPM" title="speed (in words per minute)">WPM :</label><input id="val_WPM" type="number" min="${CWPlayer.MIN_WPM}" max="${CWPlayer.MAX_WPM}" step="1" title="speed (in words per minute)"></span>`;
@@ -1188,6 +1195,33 @@ class MorsePlayer extends HTMLElement {
       .cfggear {
         fill: #ddd;
       }
+      #btnconfig svg { pointer-events: none; }
+      :host([touch-controls]) #configzone > div {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 4px 12px;
+        background: white;
+        border-radius: 10px;
+      }
+      :host([touch-controls]) #configzone br { display: none; }
+      :host([touch-controls]) #configzone span {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0;
+        min-height: 44px;
+        font-size: 14px;
+      }
+      :host([touch-controls]) #configzone input {
+        font-size: 16px;
+        height: 34px;
+        width: 5rem !important;
+        border: 1px solid #bbc9d3;
+        border-radius: 6px;
+        text-align: center;
+      }
+      :host([touch-controls]) #configzone input[type=range] { width: 45% !important; }
+      :host([touch-controls]) #configzone input[type=checkbox] { width: 22px !important; }
       .prosign {
         text-decoration-line: overline;
       }
@@ -1201,31 +1235,31 @@ class MorsePlayer extends HTMLElement {
     // html layout
     {
     wrapper.innerHTML = `
-      <div>
-        <button id="btnstop" title="stop playing" class="svg_inactif" disabled>
+      <div part="transport">
+        <button id="btnstop" part="stop" title="stop playing" class="svg_inactif" disabled>
           <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="20" height="20" viewBox="0 0 20 20">
             <rect width="16" height="16" x="2" y="2" rx="1" ry="1"/>
           </svg>
         </button>
-        <button id="btnplay" title="start playing">
+        <button id="btnplay" part="play" title="start playing">
           <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="20" height="20" viewBox="-10 -5 120 120">
             <path d="M 13.677242369053593 5.970459221108368 L 99.32275763094641 55.02954077889163 C 103.6613788154732 57.514770389445815 103.50196896806634 62.18351020967654 99.00393793613266 64.36702041935308 L 13.996062063867347 105.63297958064692 C 9.498031031933674 107.81648979032346 5 105 5 100 L 5 11 C 5 6 9.338621184526797 3.485229610554184 13.677242369053593 5.970459221108368 Z" />
           </svg>
         </button>
-        <button id="btnpause" title="pause playing" class="svg_inactif" disabled>
+        <button id="btnpause" part="pause" title="pause playing" class="svg_inactif" disabled>
           <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="20" height="20" viewBox="0 0 20 20">
             <rect width="5" height="15" x="3" y="2" rx="1" ry="1"/>
             <rect width="5" height="15" x="12" y="2" rx="1" ry="1"/>
           </svg>
         </button>
       </div>
-      <div id="prgcont">
-        <div class="progress-bar">
-          <div id="playperc" class="progress"></div>
-          <center><span id="playtime"></span></center>
+      <div id="prgcont" part="seek">
+        <div class="progress-bar" part="track">
+          <div id="playperc" part="progress" class="progress"></div>
+          <center part="time"><span id="playtime"></span></center>
         </div>
       </div>
-      <a id="btndownload" href="#" title="save current morse sequence as wave file">
+      <a id="btndownload" part="download" href="#" title="save current morse sequence as wave file">
         <svg fill="#000000" height="20" width="20" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
         	 viewBox="0 0 471.2 471.2" xml:space="preserve">
         	<g>
@@ -1238,7 +1272,7 @@ class MorsePlayer extends HTMLElement {
         	</g>
         </svg>
       </a>
-      <a id="btnconfig" href="#" title="open settings">
+      <a id="btnconfig" part="config" href="#" title="open settings">
         <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="20" height="20" viewBox="-2 -2 58 58">
           <defs>
             <path id="ext" d="M51.22,21h-5.052c-0.812,0-1.481-0.447-1.792-1.197s-0.153-1.54,0.42-2.114l3.572-3.571
@@ -1533,9 +1567,7 @@ class MorsePlayer extends HTMLElement {
   mousedown(e) {
     let elem = (e.target || e.srcElement);
     if (elem != this.prgcont && !this.prgcont.contains(elem)) return;
-    if (!this.prgcontrect) {
-      this.prgcontrect = this.prgcont.getBoundingClientRect();
-    }
+    this.prgcontrect = this.prgcont.getBoundingClientRect();
     this.progresschanging = true;
     this.mousemove(e);
   }
