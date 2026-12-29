@@ -1228,11 +1228,7 @@ function initTransport() {
   function showWord(index) {
     const count = player.wordStarts.length;
     if (wordboxes.childElementCount !== count) {
-      wordboxes.replaceChildren(...Array.from({length: count}, (_, i) => {
-        const box = document.createElement('span');
-        box.textContent = i + 1;
-        return box;
-      }));
+      wordboxes.replaceChildren(...Array.from({length: count}, () => document.createElement('span')));
     } else if (index === displayedWord) {
       return;
     }
