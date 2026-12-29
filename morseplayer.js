@@ -336,6 +336,7 @@ class CWPlayer {
   }
   get Index() { return this.curti; }
   set Index(value) {
+    this.rewindWord = null;
     value = CWPlayer.parseint(value);
     value = Math.max(-1, Math.min(this.text.length, value));
     let oldval = this.curti;
@@ -355,12 +356,25 @@ class CWPlayer {
   get WordIndex() {
     const time = this.CurrentTime;
     const next = this.wordStarts.findIndex(start => start > time + 1e-6);
+    // While rewinding through the gap, navigation is relative to the selected word.
+    if (next === this.rewindWord) return next;
     return next < 0 ? this.wordStarts.length - 1 : Math.max(0, next - 1);
   }
   seekWord(direction) {
     const target = this.WordIndex + direction;
-    if (target < 0) this.CurrentTime = 0;
-    else if (target < this.wordStarts.length) this.CurrentTime = this.wordStarts[target];
+    if (target < 0) {
+      this.CurrentTime = 0;
+    } else if (target < this.wordStarts.length) {
+      const start = this.wordStarts[target];
+      if (direction < 0) {
+        // Start just after the preceding key-up, allowing for the fade in schedule().
+        const firstTone = this.stime.indexOf(start);
+        const gapStart = firstTone > 0 ? this.stime[firstTone - 1] + 2 * this.rampperiod : 0;
+        this.seekTime(Math.min(gapStart, start), target);
+      } else {
+        this.CurrentTime = start;
+      }
+    }
   }
   get TotalTime() { return this.totaltime;  }
   get CurrentTime() {
@@ -370,7 +384,9 @@ class CWPlayer {
       return (this.lastpausetime-this.starttime-this.totalpausetime);
     }
   }
-  set CurrentTime(value) {
+  set CurrentTime(value) { this.seekTime(value); }
+  seekTime(value, rewindWord = null) {
+    this.rewindWord = rewindWord;
     value = CWPlayer.parsefloat(value);
     value = Math.max(0, Math.min(this.totaltime, value));
     this.curti = this.itime.findIndex(s => s>=value)-1;
@@ -759,6 +775,7 @@ class CWPlayer {
     this.stime = [];
     this.itime = [];
     this.wordStarts = [];
+    this.rewindWord = null;
     let newWord = true;
     if (this.text.length <= 0) return 0;
     let d = Math.max(0, this.options.predelay), k = 0, inchar = false, qf = 1;
