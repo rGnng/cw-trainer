@@ -9,6 +9,9 @@
   --inset: #e2eaf0;
   --action: #08786e;
   --player: #152d42;
+  --player-pressed: #496174;
+  --upcoming: #e6eef5;
+  --backdrop: #122b42a6;
   font: 16px/1.4 system-ui, sans-serif;
   color: var(--ink);
   background: var(--page);
@@ -17,16 +20,19 @@
 }
 :root.dark {
   color-scheme: dark;
-  --ink: #edf5fa;
-  --muted: #b3c8da;
-  --line: #3b5267;
+  --ink: #f5f5f5;
+  --muted: #bdbdbd;
+  --line: #393939;
   --accent: #64e0cb;
   --soft: #16463f;
-  --page: #0d1823;
-  --surface: #1c2e40;
-  --inset: #132334;
+  --page: #000;
+  --surface: #191919;
+  --inset: #101010;
   --action: #0a786e;
-  --player: #20394f;
+  --player: #242424;
+  --player-pressed: #484848;
+  --upcoming: #dedede;
+  --backdrop: #000a;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -89,13 +95,13 @@ header, #lessonrow, .setting {
 }
 h1, h2 { font-size: 20px; letter-spacing: -.6px; margin: 0; }
 h1 { white-space: nowrap; }
-h1, #sessionstatus, #themeToggle, #openSettings {
+h1, #themeToggle, #openSettings {
   display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
 }
-#sessionstatus, #themeToggle, #openSettings {
+#themeToggle, #openSettings {
   border: none;
   padding: 0;
   min-height: 44px;
@@ -103,23 +109,10 @@ h1, #sessionstatus, #themeToggle, #openSettings {
   color: var(--muted);
   font-size: 14px;
 }
-#sessionstatus {
-  margin-left: auto;
-  white-space: nowrap;
-  font-size: 13px;
-}
-#sessionstatus::before {
-  content: '';
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side, var(--page) 65%, transparent 70%),
-    conic-gradient(var(--accent) var(--progress), #cddae4 0);
-}
 #themeToggle, #openSettings { flex: 0 0 44px; }
 .app-header { gap: 2px; }
 #themeToggle[aria-checked="false"] .sun, #themeToggle[aria-checked="true"] .moon { display: none; }
-#themeToggle[aria-checked="true"] { color: #ffcf59; }
+#themeToggle { margin-left: auto; }
 #setup, #practice { min-width: 0; }
 #zonemodes {
   display: grid;
@@ -255,7 +248,7 @@ details:not([open]) #lessonheading, details[open] #lessonsummary, details[open] 
   flex: 0 0 clamp(23px, 10% - 3.6px, 38px);
   height: 28px;
   border-radius: 6px;
-  background: #e6eef5;
+  background: var(--upcoming);
 }
 #wordboxes .played { background: var(--action); }
 #wordboxes .current {
@@ -281,12 +274,12 @@ details:not([open]) #lessonheading, details[open] #lessonsummary, details[open] 
   -webkit-touch-callout: none;
   -webkit-user-select: none;
 }
-#transport button:active:enabled { background: #496174; }
+#transport button:active:enabled { background: var(--player-pressed); }
 #transport #playpause {
   width: 54px;
   height: 54px;
   background: #56e1c6;
-  fill: #152d42;
+  fill: var(--player);
 }
 #playpause:not(.playing) .pause-icon, #playpause.playing .play-icon { display: none; }
 #playpause.autoplay { box-shadow: 0 0 0 3px var(--player), 0 0 0 5px #56e1c6; }
@@ -380,7 +373,7 @@ details:not([open]) #lessonheading, details[open] #lessonsummary, details[open] 
   gap: 8px;
   margin-top: 12px;
 }
-#listenOnly button { padding-inline: 4px; }
+#listenOnly button { min-height: 96px; padding-inline: 4px; }
 #revealText { color: var(--accent); }
 #sentText {
   grid-column: 1 / -1;
@@ -440,7 +433,7 @@ small { color: var(--muted); }
 .nocarret { caret-color: transparent; }
 .histocdf { width: 12px; display: inline-block; margin: 0 3px; vertical-align: bottom; }
 
-.dark ::placeholder { color: #a6bbce; }
+.dark ::placeholder { color: #aaa; }
 .dark #zonerestext .active { background: #514526; }
 .dark :is(.right, .ok-text) { color: #78efb7; }
 .dark :is(.wrong, .error-text) { color: #ff99a7; }
@@ -459,7 +452,7 @@ dialog {
   color: var(--ink);
 }
 dialog[open] { display: flex; flex-direction: column; gap: 10px; }
-dialog::backdrop, .overlay { background: #122b42a6; }
+dialog::backdrop, .overlay { background: var(--backdrop); }
 dialog button { min-width: 44px; color: var(--accent); }
 .popup-cnt { overflow: auto; overscroll-behavior: contain; }
 #fs-customset-PROSIGNS > label { text-decoration: overline; }
@@ -483,19 +476,12 @@ legend { font-weight: bold; }
 .slidein { animation: toast 4s forwards; }
 @keyframes toast { 85% { opacity: 1; } 100% { opacity: 0; } }
 
-@media (max-width: 399px) {
-  #sessionstatus::before { display: none; }
-}
 @media (max-width: 369px) {
   h1 { font-size: 17px; gap: 5px; }
   h1 svg { width: 27px; }
   #lessonrow { gap: 4px; }
-  #sessionstatus { font-size: 12px; gap: 4px; }
   #sellesson { padding-inline: 4px; }
   .speed { gap: 6px; }
-}
-@media (max-width: 339px) {
-  h1 svg { display: none; }
 }
 @media (min-width: 740px), (min-width: 660px) and (max-height: 480px) {
   #zonetrainer {

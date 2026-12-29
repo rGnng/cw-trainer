@@ -1,6 +1,6 @@
 function setDarkMode(dark) {
   document.documentElement.classList.toggle('dark', dark);
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#0d1823' : '#f3f6f9';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#000000' : '#f3f6f9';
 }
 
 let initialDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -367,19 +367,6 @@ function coefColor_rg(coef, opacity) {
   let r = Math.trunc(Math.min(255, 510-coef*510));
   let g = Math.trunc(coef*200);
   return `rgb(${r} ${g} 0 / ${opacity})`;
-}
-function updateStatus() {
-  let session = getSession();
-  let perc = session.time/9; // 15'=900s
-  let time = Math.round(session.time/60);
-  if (time) time += ` minute${time>1?'s':''}`;
-  else {
-    time = Math.round(session.time);
-    time += ` second${time>1?'s':''}`;
-  }
-  sessionstatus.title = `Today: ${time} (${Math.trunc(perc)}% of a 15-minute goal)`;
-  sessionstatus.textContent = `${Math.floor(session.time/60)} / 15 min`;
-  sessionstatus.style.setProperty('--progress', Math.min(100, perc) + '%');
 }
 function getSession() {
   if (typeof sessions !== 'object') {
@@ -1304,7 +1291,6 @@ window.addEventListener("load", async () => {
     if (timeplayed<0 || lastplaystart<=0) return;
     lastplaystart = 0;
     getSession().time += timeplayed;
-    updateStatus();
     saveSession();
   };
   cwplayer.addEventListener('pause', stopsessiontime);
@@ -1408,10 +1394,6 @@ window.addEventListener("load", async () => {
     });
   }
   cscustom.addEventListener('cancel', () => displayCustomSet(false));
-  sessionstatus.addEventListener('click', () => {
-    if (!window.mobile) console.log('sessions', sessions);
-    alert(sessionstatus.title);
-  });
   document.body.addEventListener("keydown",  onkeydown);
   document.body.addEventListener("keyup", onkeyup);
   sellesson.addEventListener("change", updateValues);
@@ -1478,7 +1460,6 @@ window.addEventListener("load", async () => {
     } catch(err){}
   }
   getSession(); // force l'éventuelle création de la session du jour
-  updateStatus();
 });
 window.addEventListener("error", (e) => {
   let err = e;
