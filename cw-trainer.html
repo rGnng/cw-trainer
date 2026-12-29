@@ -44,7 +44,6 @@
       <nav id="zonemodes" aria-label="Training mode">
         <button name="modes" data-mode="koch" title="Copy groups of characters">Koch</button>
         <button name="modes" data-mode="simple" title="Identify one character at a time">Simple</button>
-        <button name="modes" data-mode="learn" title="Type a character to hear it">Learn</button>
       </nav>
       <div id="lessonrow">
         <button id="prevlesson" aria-label="Previous lesson">‹</button>
@@ -68,7 +67,6 @@
         <label for="seleffwpm">Eff. WPM</label>
         <input type="number" inputmode="numeric" id="seleffwpm" title="Effective words per minute (Farnsworth)">
       </div>
-      <div id="speechvoices"><label for="selvoices">Voice</label><select id="selvoices"></select></div>
       <details id="practiceoptions">
         <summary>Practice settings <span id="groupsummary"></span></summary>
         <div id="kochoptions">
@@ -96,10 +94,6 @@
       <div id="zonekoch">
         <morse-player touch-controls id="cwplayer" downloadbutton="true"></morse-player>
         <textarea id="cwtext" rows="3" aria-label="Morse transcription" placeholder="Type what you hear" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
-      </div>
-      <div id="zonelearn" style="display:none">
-        <input type="text" id="iptlearn" aria-label="Character to play" placeholder="Type a character" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off">
-        <div id="iptlearnmorse"></div>
       </div>
       <label id="zonedkb" hidden><input type="checkbox" id="usekeypad">Lesson keys</label>
       <div id="keyboard" hidden>

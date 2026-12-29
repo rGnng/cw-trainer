@@ -26,9 +26,6 @@ Choose a practice set and copy the groups you hear. Try 20–25 WPM with an effe
 ### Simple mode
 Tap **Play character** and enter the character you hear. A correct answer plays the next character. Tap **Replay character** or press space to listen again.
 
-### Learn mode
-Type a letter/symbol and it will be played in morse, displayed in dots and dashes and also spelled out loud in the current browser defined language (if your browser [support speech synthesis](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis#browser_compatibility). Note also that speech synthesis on Android/iOS **[doesn't work very well](https://talkrapp.com/speechSynthesis.html)**).
-
 ## Commands
 *Note* : some of these shortcuts might needs the usage of <kbd>ctrl</kbd> key if input has focus
  - <kbd>space</kbd> : pause

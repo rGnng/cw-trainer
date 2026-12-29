@@ -1,12 +1,9 @@
 const SVG_INACTIF = 'svg_inactif';
 const HASHSEP = '_';
-const DIT_SYMBOL = '<svg viewBox="0 0 150 100" height="22px" xmlns="http://www.w3.org/2000/svg"><circle cx="75" cy="50" r="50" /></svg>';
-const DAH_SYMBOL = '<svg viewBox="0 0 260 100" height="22px" xmlns="http://www.w3.org/2000/svg"><rect x="25" width="210" height="100" rx="15" /></svg>';
 const FREETEXT_URL = './freetext/CharlesDickens-OliverTwist.txt';
 const MINIFIER_URLS = ['https://cdn.jsdelivr.net/npm/source-map@0.7.3/dist/source-map.js', 'https://cdn.jsdelivr.net/npm/terser/dist/bundle.min.js'];
 const COMPRESS_URL = 'https://unpkg.com/fflate@0.8.2';
 const BASE64_URL = 'https://cdn.jsdelivr.net/npm/js-base64@3.7.7/base64.min.js';
-const synth = window.speechSynthesis;
 const DEFAULT_CUSTOM_SET = 'KMURESNAPTLWI.JZ=FOY,VG5/Q92H38B?47C1D60X';
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const NUMBERS = "0123456789";
@@ -82,7 +79,6 @@ var cw_options = {
   grouplen : 5,
   groupsnb : 10,
   simple_mode : false,
-  learn_mode : false,
   freelisten: false,
   wrand: true,
   wpm : 25,
@@ -109,7 +105,6 @@ var els = [];
 var pmf = [];
 var cdf = [];
 var simplemode_starttime = 0;
-var lastkey = null;
 var sessions = {};
 var lastplaystart = 0;
 var getElements = (e) => [...document.querySelectorAll(e)];
@@ -327,7 +322,7 @@ async function generateFreeText(minlength = 60, maxlength = 150) {
   return freephrases[irand(freephrases.length-1)];
 }
 async function generateText() {
-  if (!cwplayer || cw_options.learn_mode) return;
+  if (!cwplayer) return;
   let cwgentext = '';
   if (!cw_options.freelisten) {
     cwplayer.Text = '';
@@ -364,7 +359,7 @@ async function generateText() {
     cwplayer.Index=-1;
     return cwgentext;
   } else {
-    cwplayer.Text = cw_options.simple_mode ? iptfree.value : cw_options.learn_mode ? iptlearn.Value : cwtext.value;
+    cwplayer.Text = cw_options.simple_mode ? iptfree.value : cwtext.value;
   }
 }
 function compareStrings(str1, str2, ignorecase = false) {
@@ -452,10 +447,8 @@ function formatTestString({ str1, str2, sequences }) {
 }
 function enterKey(value) {
   if (cwchecking || window.isLoading) return;
-  if (cw_options.simple_mode || cw_options.learn_mode) {
-    const input = cw_options.simple_mode ? iptfree : iptlearn;
-    if (cw_options.learn_mode && value !== ' ') lastkey = value;
-    input.value = value;
+  if (cw_options.simple_mode) {
+    iptfree.value = value;
     verifyCW();
     return;
   }
@@ -485,80 +478,6 @@ function combinaisons(array, length, action) {
     : [[v]];
     action(ret);
     return ret;
-  });
-}
-function tryPopulateVoices() {
-  if (window.anyvoice) return;
-  window.voices = [];
-  try {
-    window.voices = synth?.getVoices().sort(function (a, b) {
-      const aname = a.name.toUpperCase();
-      const bname = b.name.toUpperCase();
-  
-      if (aname < bname) {
-        return -1;
-      } else if (aname == bname) {
-        return 0;
-      } else {
-        return +1;
-      }
-    });
-    window.anyvoice = Array.isArray(window.voices) && window.voices.length > 0;
-    if (!anyvoice) {
-      return;
-    }
-    window.voices.unshift({'name':' - none - ', 'lang':'deactivated'});
-    voices.forEach(v => {
-      let option = document.createElement("option");
-      option.textContent = `${v.name} (${v.lang})`;
-      selvoices.appendChild(option);
-    });
-    let onchangelang = (e) => {
-      if (selvoices?.selectedIndex > -1 && Array.isArray(window.voices) && voices.length > selvoices.selectedIndex) {
-        window.speechvoice = voices[selvoices.selectedIndex];
-        if (window.localStorage) localStorage.setItem("speechlang", window.speechvoice?.lang);
-      }
-    };
-    selvoices.addEventListener('change', onchangelang);
-    let getLangStrict = (l) => l.trim().toLowerCase().replaceAll(/[^a-z]*/g, '');
-    let getLang = (l) => l.trim().toLowerCase().match(/^[a-z]*/g)[0];
-    let lang = navigator.language;
-    if (window.localStorage) lang = localStorage.getItem("speechlang") ?? navigator.language;
-    let navlang = getLangStrict(lang);
-    let voiceindex = window.voices.findIndex(v => navlang == getLangStrict(v.lang));
-    if (voiceindex < 0) {
-      navlang = getLang(lang);
-      voiceindex = window.voices.findIndex(v => navlang == getLang(v.lang));
-    }
-    if (voiceindex > -1) {
-      selvoices.selectedIndex = voiceindex;
-      onchangelang();
-    }
-    speechvoices.style.display = cw_options.learn_mode?'block':'none';
-  } catch(e) {console.error(e);}
-}
-async function trySpeak(letter) {
-  return new Promise(res => {
-    try {
-      if (typeof synth?.speaking !== 'boolean' || window.speechvoice?.lang == 'deactivated') {
-        res();
-        return;
-      }
-      if (synth.speaking) {
-        synth.cancel();
-      }
-      window.synthutter = new SpeechSynthesisUtterance(letter);
-      synthutter.onend = () => { window.synthutter = null; res(); };
-      synthutter.onerror = () => { window.synthutter = null; res(); };
-      if (window.speechvoice) {
-        synthutter.voice = window.speechvoice;
-        synthutter.lang = window.speechvoice.lang
-      }
-      synth.speak(synthutter);
-    } catch(e) {
-      console.error(e);
-      res();
-    }
   });
 }
 function coefColor_rg(coef, opacity) {
@@ -599,44 +518,11 @@ function saveSession() {
 async function verifyCW(e) {
   if (!cwplayer || cwchecking) return;
   cwchecking = true;
-  if (cw_options.learn_mode) {
-    await verifyLearn(e);
-  } else if (cw_options.simple_mode) {
+  if (cw_options.simple_mode) {
     await verifySimple(e);
   } else {
     await verifyKoch(e);
   }
-}
-async function verifyLearn(e) {
-  if (e?.keyCode == 16 || (e?.key.length>1 && e?.key != 'Unidentified')) { // shift et autres touches non imprimables
-    cwchecking = false;
-    return;
-  }
-  if (iptlearn.value == ' ') {
-    if (CWPlayer.cleanText(lastkey ?? '').length) {
-      // espace : on rejoue
-      iptlearn.value = lastkey;
-    } else {
-      cwchecking = false;
-      iptlearn.value = '';
-      return;
-    }
-  }
-  let cwcar = CWPlayer.cleanText(iptlearn.value);
-  if (!cwcar.length) {
-    cwchecking = false;
-    return;
-  }
-  iptlearn.classList.add('blue', 'nocarret');
-  iptlearnmorse.innerHTML = '';
-  await cwplayer.stop();
-  await cwplayer.play(cwcar);
-  await Promise.race([trySpeak(cwcar), CWPlayer.delay(2)]);
-  cwchecking = false;
-  let tr = CWPlayer.translate(cwcar).split('').filter(s => ['.','-'].includes(s)).map(s => s == '.' ? DIT_SYMBOL : DAH_SYMBOL).join('');;
-  iptlearnmorse.innerHTML = `<a href="#" onclick="verifyCW();return false;" title="replay">${tr}</a>`;
-  await CWPlayer.delay(1);
-  iptlearn.classList.remove('blue', 'nocarret');
 }
 async function verifySimple(e) {
   if (e?.keyCode == 16 || (e?.key.length>1 && e?.key != 'Unidentified') || !iptfree.value.length) { // shift et autres touches non imprimables
@@ -1042,8 +928,7 @@ async function selfDownload() {
   loading(false);
 }
 function lessonKeys() {
-  const {lesson, learn_mode, freelisten, customset, simple_mode} = cw_options;
-  if (learn_mode) return [...ALPHA, ...NUMBERS, ...SYMBOLS];
+  const {lesson, freelisten, customset, simple_mode} = cw_options;
   if (freelisten || lesson >= LSN_CALLSIGNS) return [...ALPHA, ...NUMBERS, ...SYMBOLS, '{', '}'];
   if (lesson === LSN_LETTERS) return [...ALPHA];
   if (lesson === LSN_NUMBERS) return [...NUMBERS];
@@ -1053,14 +938,13 @@ function lessonKeys() {
 }
 
 function updateKeyboard() {
-  const single = cw_options.simple_mode || cw_options.learn_mode;
   const enabled = usekeypad.checked && zoneresult.hidden;
-  for (const input of [cwtext, iptfree, iptlearn]) {
+  for (const input of [cwtext, iptfree]) {
     input.inputMode = enabled ? 'none' : 'text';
   }
   keyboard.hidden = !enabled;
   if (!enabled) return;
-  keyboard.querySelector('.edits').hidden = single;
+  keyboard.querySelector('.edits').hidden = cw_options.simple_mode;
   const keys = lessonKeys();
   keygrid.replaceChildren();
   keygrid.style.setProperty('--columns', Math.min(keys.length, keys.some(key => key.length > 1) ? 3 : 6));
@@ -1121,9 +1005,6 @@ function decodeParam(val, i) {
     case 11:
       cw_options.volume = Math.max(0, Math.min(1, val));
       break;
-    case 12:
-      cw_options.learn_mode = val === 1;
-      break;
     case 13:
       cw_options.wrand = val === 1;
       break;
@@ -1167,7 +1048,7 @@ function saveParams() {
     0, // Preserve the retired lesson emphasis slot in saved settings.
   	round2(cw_options.keyqual),
   	round2(cw_options.volume),
-  	(cw_options.learn_mode?1:0),
+    0, // Preserve the position of subsequent settings in old links.
   	(cw_options.wrand?1:0),
   	btoa(cw_options.customset),
   	round3(cw_options.qrn),
@@ -1358,7 +1239,7 @@ window.addEventListener("load", async () => {
   selews.value = cw_options.ews;
   cwplayer.addEventListener('play', () => {
     // on ne focus le texte que si on vient de démarrer la lecture, qu'on est en mode normal et qu'on est pas en train d'écouter un résultat
-    if (!cw_options.simple_mode && !cw_options.learn_mode && !cw_options.freelisten && !getElements('a[name="listen"].active').length && cwplayer.CurrentTime < 0.5) {
+    if (!cw_options.simple_mode && !cw_options.freelisten && !getElements('a[name="listen"].active').length && cwplayer.CurrentTime < 0.5) {
       if (!usekeypad.checked || !window.mobile) cwtext.focus();
       if (window.mobile) practice.scrollIntoView({block: 'nearest'});
     }
@@ -1425,7 +1306,7 @@ window.addEventListener("load", async () => {
     try { localStorage.setItem('lessonKeys', usekeypad.checked); } catch (err) {}
     updateKeyboard();
     if (!usekeypad.checked) {
-      (cw_options.simple_mode ? iptfree : cw_options.learn_mode ? iptlearn : cwtext).focus();
+      (cw_options.simple_mode ? iptfree : cwtext).focus();
     }
   });
   // Keep the selection intact when tapping a key after moving the caret.
@@ -1433,18 +1314,14 @@ window.addEventListener("load", async () => {
   spacekey.addEventListener('click', () => enterKey(' '));
   backspace.addEventListener('click', () => enterKey(''));
   replay.addEventListener('click', () => enterKey(' '));
-  modelinks.forEach(a => {
-    a.addEventListener('click', (e) => {
-      e.preventDefault();
-      let mode = a.dataset.mode;
-      if ((mode == 'simple' && cw_options.simple_mode) || (mode == 'learn' && cw_options.learn_mode) || (mode == 'koch' && !cw_options.simple_mode && !cw_options.learn_mode)) return false;
-      cw_options.simple_mode = mode == 'simple';
-      cw_options.learn_mode = mode == 'learn';
-      // sinon provoque des incompréhensions en changeant d'onglet
+  modelinks.forEach(button => {
+    button.addEventListener('click', () => {
+      const simple = button.dataset.mode === 'simple';
+      if (simple === cw_options.simple_mode) return;
+      cw_options.simple_mode = simple;
       cw_options.freelisten = chkfreelisten.checked = false;
       updateValues();
-      return false;
-    })
+    });
   });
   updateValues();
   customsetclosebtn.addEventListener("click", displayCustomSet);
@@ -1519,30 +1396,18 @@ window.addEventListener("load", async () => {
     if (cw_options.freelisten) cwplayer.Text = cwtext.value;
   });
   // Software keyboards may send input without a corresponding keyup.
-  for (const field of [iptfree, iptlearn]) {
-    field.addEventListener('beforeinput', e => {
-      if (cwchecking) e.preventDefault();
-    });
-    field.addEventListener('input', e => {
-      if (e.isComposing || cwchecking || !field.value) return;
-      if (field === iptlearn) {
-        // WebKit can cancel insertion if beforeinput clears the previous letter.
-        field.value = (e.data || field.value).slice(-1);
-        if (field.value !== ' ') lastkey = field.value;
-      }
-      verifyCW();
-    });
-  }
+  iptfree.addEventListener('beforeinput', e => {
+    if (cwchecking) e.preventDefault();
+  });
+  iptfree.addEventListener('input', e => {
+    if (!e.isComposing && iptfree.value) verifyCW();
+  });
   cwtitle.addEventListener("dblclick", () => {
     cwplayer.ClearZone = !cwplayer.ClearZone;
     if (cwplayer.ClearZone) {
       message(`Cheating mode activated!`);
     }
   });
-  if (typeof synth?.onvoiceschanged === 'object') {
-    synth.onvoiceschanged = tryPopulateVoices;
-  }
-  tryPopulateVoices();
   zoneresultfree.addEventListener('dblclick', (e) => {
     cw_options.displaystatistics=!cw_options.displaystatistics;
     zoneresultfree.title = 'Statistics';
@@ -1600,7 +1465,7 @@ function onkeydown(e) {
   } else if (e.ctrlKey && keyCode === keycodes.enter) {
     e.preventDefault();
     verifyCW();
-  } else if (keyCode !== keycodes.control && !cw_options.simple_mode && !cw_options.learn_mode && isPlayKeybCtrlOk) {
+  } else if (keyCode !== keycodes.control && !cw_options.simple_mode && isPlayKeybCtrlOk) {
     let playControls = {
       [keycodes.space] : 'playpause', 
       [keycodes.scrolltop] : 'backtostart', 
@@ -1618,7 +1483,7 @@ function onkeydown(e) {
 }
 function onkeyup(e) {
   if (!cwplayer) return;
-  if (cw_options.learn_mode || cw_options.simple_mode) {
+  if (cw_options.simple_mode) {
     Object.keys(keystates).forEach(k => keystates[k].pressed = false);
     return;
   }
@@ -1697,17 +1562,17 @@ async function updateValues() {
     message('Choose at least one single character for Simple mode.');
     sellesson.value = LSN_LETTERS;
   }
-  cwplayer.PreDelay = cw_options.learn_mode || cw_options.simple_mode || cw_options.freelisten ? 0.05 : 2;
+  cwplayer.PreDelay = cw_options.simple_mode || cw_options.freelisten ? 0.05 : 2;
   iptfree.value = cwtext.value = '';
   replay.textContent = 'Play character';
   getElements("label[for='seleffwpm'], #seleffwpm").forEach(e => {
-    e.disabled = cw_options.simple_mode || cw_options.learn_mode;
+    e.disabled = cw_options.simple_mode;
     let title = e.title;
-    let dtext = ' - ineffective in simple/learning mode';
+    let dtext = ' - ineffective in Simple mode';
     if (e.title.endsWith(dtext)) {
       e.title = e.title.substring(0, e.title.indexOf(dtext));
     }
-    if (cw_options.simple_mode || cw_options.learn_mode) {
+    if (cw_options.simple_mode) {
       e.title = e.title + dtext;
     }
   });
@@ -1738,21 +1603,19 @@ async function updateValues() {
   chkwrand.checked = cw_options.wrand;
   if (cw_options.wrand && cw_options.simple_mode) reinitPMF();
   chkfreelisten.checked = !cw_options.wrand && cw_options.freelisten;
-  cfgcustom.disabled = sellesson.disabled = cw_options.freelisten || cw_options.learn_mode;
+  cfgcustom.disabled = sellesson.disabled = cw_options.freelisten;
   const lastLesson = cw_options.simple_mode ? LSN_CUSTOM : LSN_FREE_TEXT;
   nxtlesson.disabled = cw_options.lesson >= lastLesson || sellesson.disabled;
   prevlesson.disabled = cw_options.lesson <= LSN_LETTERS || sellesson.disabled;
   zoneresult.hidden = true;
   zonedkb.hidden = false;
-  cwsbm.hidden = cw_options.freelisten || cw_options.learn_mode || cw_options.simple_mode;
+  cwsbm.hidden = cw_options.freelisten || cw_options.simple_mode;
   cwtext.placeholder = cw_options.freelisten ? 'Type text to play' : 'Type what you hear';
   lessonrow.hidden = sellesson.disabled;
-  practiceoptions.hidden = cw_options.learn_mode;
   kochoptions.hidden = cw_options.simple_mode;
   zonerestext.innerHTML = '';
   zonefree.style.display = cw_options.simple_mode?'block':'none';
-  zonekoch.hidden = cw_options.simple_mode || cw_options.learn_mode;
-  zonelearn.style.display = cw_options.learn_mode?'block':'none';
+  zonekoch.hidden = cw_options.simple_mode;
   zonewords.hidden = sellesson.value >= LSN_QSO || cw_options.freelisten;
   groupsummary.textContent = '';
   if (!cw_options.simple_mode && !zonewords.hidden) {
@@ -1765,19 +1628,17 @@ async function updateValues() {
   grplen.previousElementSibling.title = grplen.title;
   chkfreelistenwrapper.style.display = cw_options.simple_mode ? 'none':'block';
   chkwrandwrapper.style.display = cw_options.simple_mode ? 'block':'none';
-  speechvoices.style.display = window.anyvoice && cw_options.learn_mode?'block':'none';
   cwsbm.disabled = cw_options.freelisten;
   simplemode_starttime = 0;
-  modelinks.forEach(a => {
-    if ((a.dataset.mode == 'simple' && cw_options.simple_mode)
-    || (a.dataset.mode == 'koch' && !cw_options.simple_mode && !cw_options.learn_mode)
-    || (a.dataset.mode == 'learn' && cw_options.learn_mode)) a.classList.add('active');
-    else a.classList.remove('active');
-    a.setAttribute('aria-pressed', a.classList.contains('active'));
+  const mode = cw_options.simple_mode ? 'simple' : 'koch';
+  modelinks.forEach(button => {
+    const active = button.dataset.mode === mode;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', active);
   });
   updateKeyboard();
   if (!window.mobile && !cscustom.open) {
-    (cw_options.simple_mode ? iptfree : cw_options.learn_mode ? iptlearn : cwtext).focus();
+    (cw_options.simple_mode ? iptfree : cwtext).focus();
   }
   saveParams();
 
