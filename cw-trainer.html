@@ -34,12 +34,23 @@
         CW Trainer
       </h1>
       <button id="sessionstatus"></button>
-      <a href="#" id="selfdl" title="Save CW Trainer for offline use" aria-label="Save CW Trainer for offline use">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-          <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+      <button id="openSettings" title="Audio settings" aria-label="Audio settings" aria-haspopup="dialog" aria-controls="audioSettings">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.8 2.9-1.2 2.3.9 2 2.1.6v4l-2.1.6-.9 2 1.2 2.3-2.8 2.9-2.3-1.2-2 .9L14 26h-4l-.6-2.5-2-.9-2.3 1.2-2.8-2.9 1.2-2.3-.9-2L.5 16v-4l2.1-.6.9-2-1.2-2.3 2.8-2.9 2.3 1.2 2-.9Z" transform="translate(1.8 .1) scale(.85)"/>
+          <circle cx="12" cy="12" r="3.4"/>
         </svg>
-      </a>
+      </button>
     </header>
+    <dialog id="audioSettings" aria-labelledby="audioTitle">
+      <header>
+        <h2 id="audioTitle">Audio settings</h2>
+        <button id="closeSettings">Done</button>
+      </header>
+      <div class="popup-cnt">
+        <div id="audioFields"></div>
+        <a href="#" id="selfdl">Save CW Trainer for offline use</a>
+      </div>
+    </dialog>
     <section id="setup" aria-label="Training options">
       <nav id="zonemodes" aria-label="Training mode">
         <button name="modes" data-mode="koch" title="Copy groups of characters">Koch</button>
@@ -92,7 +103,32 @@
         <div id="zoneresultfree" aria-live="polite" title="Statistics"></div>
       </div>
       <div id="zonekoch">
-        <morse-player touch-controls id="cwplayer" downloadbutton="true"></morse-player>
+        <div id="playerpanel">
+          <morse-player id="cwplayer" configbutton="false"></morse-player>
+          <div id="transport" role="group" aria-label="Playback">
+            <button id="prevword" aria-label="Previous word" title="Previous word · Double-tap or hold to return to the beginning" aria-description="Double-tap or hold to return to the beginning">
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="3" height="16" rx="1.5"/>
+                <path d="M19 4.5Q20 4 20 5.5v13Q20 20 19 19.5L8 12.8Q7 12 8 11.2Z"/>
+              </svg>
+            </button>
+            <button id="playpause" aria-label="Play" title="Play">
+              <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="play-icon" d="M7 3.8Q5 2.7 5 5v14q0 2.3 2 1.2l13-7.1q2-1.1 0-2.2Z"/>
+                <g class="pause-icon">
+                  <rect x="5" y="4" width="5" height="16" rx="1.5"/>
+                  <rect x="14" y="4" width="5" height="16" rx="1.5"/>
+                </g>
+              </svg>
+            </button>
+            <button id="nextword" aria-label="Next word" title="Next word">
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="17" y="4" width="3" height="16" rx="1.5"/>
+                <path d="M5 4.5Q4 4 4 5.5v13Q4 20 5 19.5L16 12.8Q17 12 16 11.2Z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
         <textarea id="cwtext" rows="3" aria-label="Morse transcription" placeholder="Type what you hear" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
       </div>
       <label id="zonedkb" hidden><input type="checkbox" id="usekeypad">Lesson keys</label>

@@ -72,13 +72,13 @@ header, .edits, .speed, #lessonrow, .setting {
 }
 h1, h2 { font-size: 20px; letter-spacing: -.6px; margin: 0; }
 h1 { white-space: nowrap; }
-h1, #sessionstatus, #selfdl, #backspace {
+h1, #sessionstatus, #openSettings, #backspace {
   display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
 }
-#sessionstatus, #selfdl {
+#sessionstatus, #openSettings {
   border: none;
   padding: 0;
   min-height: 44px;
@@ -99,7 +99,7 @@ h1, #sessionstatus, #selfdl, #backspace {
   background: radial-gradient(circle closest-side, var(--page) 65%, transparent 70%),
     conic-gradient(var(--accent) var(--progress), #cddae4 0);
 }
-#selfdl { width: 44px; }
+#openSettings { width: 44px; }
 #setup, #practice { min-width: 0; }
 #zonemodes {
   display: grid;
@@ -170,19 +170,14 @@ details > label { line-height: 44px; }
 #setup:has(details:not([hidden], [open])) { margin-bottom: -10px; }
 
 /* Audio transport */
-#cwplayer {
+#playerpanel {
   background: var(--ink);
   color: white;
   padding: 6px 12px 12px;
   border-radius: 16px;
 }
-#cwplayer::part(player) {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-}
+#cwplayer::part(transport) { display: none; }
 #cwplayer::part(seek) {
-  grid-area: 1 / 1 / 2 / -1;
   width: 100%;
   margin: 0;
   height: 44px;
@@ -215,47 +210,50 @@ details > label { line-height: 44px; }
   color: #e6eef5;
   margin: 0;
 }
-#cwplayer::part(transport) {
-  grid-area: 2 / 2;
+#transport {
   display: flex;
+  justify-content: center;
   align-items: center;
-  gap: clamp(3px, 2vw, 14px);
+  gap: clamp(20px, 8vw, 44px);
 }
-#cwplayer::part(play), #cwplayer::part(pause), #cwplayer::part(stop),
-#cwplayer::part(config), #cwplayer::part(download) {
+#transport button {
   display: grid;
   place-items: center;
-  margin: 0;
+  width: 48px;
+  height: 48px;
   padding: 0;
-  width: 44px;
-  height: 44px;
   border: 0;
   border-radius: 50%;
-  cursor: pointer;
   background: transparent;
   fill: white;
-  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
 }
-#cwplayer::part(play) {
+#transport button:active:enabled { background: #496174; }
+#transport #playpause {
   width: 54px;
   height: 54px;
   background: #56e1c6;
   fill: var(--ink);
 }
-#cwplayer::part(play):disabled { background: #496174; fill: white; }
-#cwplayer::part(pause):enabled { background: #56e1c6; fill: var(--ink); }
-#cwplayer::part(pause):disabled, #cwplayer::part(stop):disabled { opacity: .42; }
-#cwplayer::part(config) { grid-area: 2 / 3; justify-self: end; }
-#cwplayer::part(download) { grid-area: 2 / 1; filter: brightness(0) invert(1); }
-#cwplayer::part(settings) {
-  grid-column: 1 / -1;
-  position: static;
-  margin-top: 10px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  color: var(--ink);
-  transform: none;
+#playpause:not(.playing) .pause-icon, #playpause.playing .play-icon { display: none; }
+#playpause.autoplay { box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px #56e1c6; }
+#audioFields br { display: none; }
+#audioFields span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 48px;
+}
+#audioFields input[type=range] { width: 46%; padding: 0; margin: 0; }
+#selfdl {
+  display: block;
+  text-align: center;
+  padding: 12px 0;
+  margin-top: 8px;
+  font-weight: 600;
+  border-top: 1px solid var(--line);
 }
 
 /* Transcription and touch input */
@@ -427,7 +425,7 @@ legend { font-weight: bold; }
 @media (min-width: 660px) and (max-height: 480px) {
   #setup, #practice { padding: 0; background: transparent; border: 0; }
   #zonefree { background: var(--page); }
-  #cwplayer { padding-block: 0 6px; }
+  #playerpanel { padding-block: 0 6px; }
   #cwtext { height: 56px; }
   #keyboard { margin-bottom: 6px; }
   #keygrid:has(:last-child:nth-child(-n+2)) {

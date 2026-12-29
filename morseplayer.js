@@ -100,6 +100,7 @@ class CWPlayer {
     this.curti = -1;
     this.endtime = this.starttime = this.lastpausetime = this.totalpausetime = this.totaltime = 0;
     this.stime = [];
+    this.wordStarts = [];
     this.recording = this.booping = this.playing = this.paused = false;
     this.events = {};
     this.onplayend = null;
@@ -349,6 +350,17 @@ class CWPlayer {
     if (this.playing) {
       this.schedule(time);
     }
+  }
+  // Word boundaries follow the actual Morse timing, including spacing and prosigns.
+  get WordIndex() {
+    const time = this.CurrentTime;
+    const next = this.wordStarts.findIndex(start => start > time + 1e-6);
+    return next < 0 ? this.wordStarts.length - 1 : Math.max(0, next - 1);
+  }
+  seekWord(direction) {
+    const target = this.WordIndex + direction;
+    if (target < 0) this.CurrentTime = 0;
+    else if (target < this.wordStarts.length) this.CurrentTime = this.wordStarts[target];
   }
   get TotalTime() { return this.totaltime;  }
   get CurrentTime() {
@@ -746,6 +758,8 @@ class CWPlayer {
   getDuration() {
     this.stime = [];
     this.itime = [];
+    this.wordStarts = [];
+    let newWord = true;
     if (this.text.length <= 0) return 0;
     let d = Math.max(0, this.options.predelay), k = 0, inchar = false, qf = 1;
     this.itime.push(d);
@@ -761,6 +775,7 @@ class CWPlayer {
           this.itime.push(d);
           break;
         case '\t':
+          newWord = true;
           this.itime.push(d);
           d += qf*this.spperiod*7 + this.options.ews;
           inchar=false;
@@ -768,6 +783,10 @@ class CWPlayer {
           break;
         case '.':
         case '-':
+          if (newWord) {
+            this.wordStarts.push(d);
+            newWord = false;
+          }
           if (inchar) {
             //inter-element
             d += qf*this.elperiod;
@@ -1006,16 +1025,16 @@ class MorsePlayer extends HTMLElement {
     configzone.setAttribute("part", "settings");
     const configzonecont = document.createElement("div");
     configzone.appendChild(configzonecont);
-    let cfghtml = `<span><label for="val_WPM" title="speed (in words per minute)">WPM :</label><input id="val_WPM" type="number" min="${CWPlayer.MIN_WPM}" max="${CWPlayer.MAX_WPM}" step="1" title="speed (in words per minute)"></span>`;
-    cfghtml += `<span><label for="val_EffWPM" title="effective (Farnsworth) speed (in words per minute)">Eff WPM :</label><input id="val_EffWPM" type="number" min="${CWPlayer.MIN_WPM}" max="${CWPlayer.MAX_WPM}" step="1" title="effective (Farnsworth) speed (in words per minute)"></span><BR>`;
-    cfghtml += `<span><label for="val_EWS" title="extra space between words (in seconds)">Extra Word Space :</label><input id="val_EWS" type="number" min="${CWPlayer.MIN_EWS}" max="${CWPlayer.MAX_EWS}" step="0.1" title="extra space between words (in seconds)"></span><BR>`;
-    cfghtml += `<span><label for="val_HPFix" title="Android USB/BT headphone fix (activate if keying seems truncated)">Headphone fix :</label><input id="val_HPFix" type="checkbox" title="Android USB/BT headphone fix (activate if keying seems truncated)"></span>`;
-    cfghtml += `<span><label for="val_Tone" title="tone (in Hertz)">Tone :</label><input id="val_Tone" type="number" min="${CWPlayer.MIN_TONE}" max="${CWPlayer.MAX_TONE}" step="100" title="tone (in Hertz)"></span><BR>`;
-    cfghtml += `<span><label for="val_KeyingQuality" title="keying quality">Keying Quality :</label><input id="val_KeyingQuality" type="range" min="${CWPlayer.MIN_KEYQUAL}" max="${CWPlayer.MAX_KEYQUAL}" step="0.1" title="keying quality"></span><BR>`;
-    cfghtml += `<span><label for="val_QRN" title="QRN">QRN :</label><input id="val_QRN" type="range" min="${CWPlayer.MIN_QRN}" max="${CWPlayer.MAX_QRN}" step="0.05" title="QRN"></span><BR>`;
-    cfghtml += `<span><label for="val_QSB" title="QSB (fading)">QSB :</label><input id="val_QSB" type="range" min="${CWPlayer.MIN_QSB}" max="${CWPlayer.MAX_QSB}" step="0.05" title="QSB (fading)"></span><BR>`;
-    cfghtml += `<span><label for="val_QRM" title="QRM (Traffic)">QRM/Traffic :</label><input id="val_QRM" type="range" min="${MorsePlayer.MIN_QRM}" max="${MorsePlayer.MAX_QRM}" step="0.05" title="QRM (Traffic)"></span><BR>`;
-    cfghtml += `<span><label for="val_Volume" title="volume">Volume :</label><input id="val_Volume" type="range" min="0" max="1" step="0.01" title="volume"></span>`;
+    let cfghtml = `<span><label for="val_WPM" title="speed (in words per minute)">WPM</label><input id="val_WPM" type="number" min="${CWPlayer.MIN_WPM}" max="${CWPlayer.MAX_WPM}" step="1" title="speed (in words per minute)"></span>`;
+    cfghtml += `<span><label for="val_EffWPM" title="effective (Farnsworth) speed (in words per minute)">Eff. WPM</label><input id="val_EffWPM" type="number" min="${CWPlayer.MIN_WPM}" max="${CWPlayer.MAX_WPM}" step="1" title="effective (Farnsworth) speed (in words per minute)"></span><BR>`;
+    cfghtml += `<span><label for="val_EWS" title="extra space between words (in seconds)">Word spacing (s)</label><input id="val_EWS" type="number" min="${CWPlayer.MIN_EWS}" max="${CWPlayer.MAX_EWS}" step="0.1" title="extra space between words (in seconds)"></span><BR>`;
+    cfghtml += `<span><label for="val_HPFix" title="Android USB/BT headphone fix (activate if keying seems truncated)">Headphone fix</label><input id="val_HPFix" type="checkbox" title="Android USB/BT headphone fix (activate if keying seems truncated)"></span>`;
+    cfghtml += `<span><label for="val_Tone" title="tone (in Hertz)">Tone (Hz)</label><input id="val_Tone" type="number" inputmode="numeric" min="${CWPlayer.MIN_TONE}" max="${CWPlayer.MAX_TONE}" step="1" title="tone (in Hertz)"></span><BR>`;
+    cfghtml += `<span><label for="val_KeyingQuality" title="keying quality">Keying quality</label><input id="val_KeyingQuality" type="range" min="${CWPlayer.MIN_KEYQUAL}" max="${CWPlayer.MAX_KEYQUAL}" step="0.1" title="keying quality"></span><BR>`;
+    cfghtml += `<span><label for="val_QRN" title="QRN">QRN</label><input id="val_QRN" type="range" min="${CWPlayer.MIN_QRN}" max="${CWPlayer.MAX_QRN}" step="0.05" title="QRN"></span><BR>`;
+    cfghtml += `<span><label for="val_QSB" title="QSB (fading)">QSB</label><input id="val_QSB" type="range" min="${CWPlayer.MIN_QSB}" max="${CWPlayer.MAX_QSB}" step="0.05" title="QSB (fading)"></span><BR>`;
+    cfghtml += `<span><label for="val_QRM" title="QRM (Traffic)">QRM / traffic</label><input id="val_QRM" type="range" min="${MorsePlayer.MIN_QRM}" max="${MorsePlayer.MAX_QRM}" step="0.05" title="QRM (Traffic)"></span><BR>`;
+    cfghtml += `<span><label for="val_Volume" title="volume">Volume</label><input id="val_Volume" type="range" min="0" max="1" step="0.01" title="volume"></span>`;
     configzonecont.innerHTML = cfghtml;
 
     // Create some CSS to apply to the shadow dom
@@ -1196,32 +1215,6 @@ class MorsePlayer extends HTMLElement {
         fill: #ddd;
       }
       #btnconfig svg { pointer-events: none; }
-      :host([touch-controls]) #configzone > div {
-        box-sizing: border-box;
-        width: 100%;
-        padding: 4px 12px;
-        background: white;
-        border-radius: 10px;
-      }
-      :host([touch-controls]) #configzone br { display: none; }
-      :host([touch-controls]) #configzone span {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin: 0;
-        min-height: 44px;
-        font-size: 14px;
-      }
-      :host([touch-controls]) #configzone input {
-        font-size: 16px;
-        height: 34px;
-        width: 5rem !important;
-        border: 1px solid #bbc9d3;
-        border-radius: 6px;
-        text-align: center;
-      }
-      :host([touch-controls]) #configzone input[type=range] { width: 45% !important; }
-      :host([touch-controls]) #configzone input[type=checkbox] { width: 22px !important; }
       .prosign {
         text-decoration-line: overline;
       }
@@ -1341,7 +1334,7 @@ class MorsePlayer extends HTMLElement {
       }
     });
     this.cwplayer.addEventListener('indexchanged', () => {
-      if (!this.cwplayer.Playing && !this.cwplayer.Paused) this.updateDisplayTime();
+      if (!this.cwplayer.Playing) this.updateDisplayTime();
       this.updateButtonsState();
       this.updateClearZone();
     });
@@ -1598,7 +1591,8 @@ class MorsePlayer extends HTMLElement {
     }
     this.playperc.style.width = perc+'%';
     this.playtime.innerHTML = `${this.formatTime(this.cwplayer.CurrentTime)} / ${this.formatTime(this.cwplayer.TotalTime)}`;
-    if (this.cwplayer.Playing || this.cwplayer.Paused) requestAnimationFrame(this.updateDisplayTime.bind(this));
+    cancelAnimationFrame(this.timeFrame);
+    if (this.cwplayer.Playing) this.timeFrame = requestAnimationFrame(() => this.updateDisplayTime());
   }
   updateFields(name=null) {
     let aff = (k) => {

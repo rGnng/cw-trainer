@@ -84,7 +84,7 @@ var cw_options = {
   wpm : 25,
   eff : 17,
   ews : 0,
-  tone : 800,
+  tone : 345,
   volume : 1,
   keyqual: 1,
   qrn: 0,
@@ -1218,12 +1218,88 @@ function lessonchanged() {
   }
   updateValues();
 }
+function togglePlayback() {
+  if (cwplayer.Playing) cwplayer.pause();
+  else cwplayer.play();
+}
+
+function initTransport() {
+  const player = cwplayer.Player;
+  let holdTimer;
+  let held = false;
+  let lastTap = null;
+
+  function updateWordButtons() {
+    nextword.disabled = player.Recording || player.WordIndex >= player.wordStarts.length - 1;
+  }
+
+  function updateTransport() {
+    const playing = player.Playing;
+    const disabled = player.Recording || !player.TotalTime;
+    playpause.disabled = prevword.disabled = disabled;
+    updateWordButtons();
+    playpause.classList.toggle('playing', playing);
+    playpause.title = playing ? 'Pause' : 'Play';
+    playpause.setAttribute('aria-label', playpause.title);
+  }
+
+  function restart() {
+    lastTap = null;
+    player.CurrentTime = 0;
+  }
+
+  prevword.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    held = false;
+    holdTimer = setTimeout(() => {
+      held = true;
+      restart();
+    }, 550);
+  });
+  for (const event of ['pointerup', 'pointercancel', 'pointerleave']) {
+    prevword.addEventListener(event, () => clearTimeout(holdTimer));
+  }
+  prevword.addEventListener('contextmenu', e => e.preventDefault());
+  prevword.addEventListener('click', () => {
+    if (held) {
+      held = false;
+      return;
+    }
+    const now = performance.now();
+    if (lastTap !== null && now - lastTap < 350) {
+      restart();
+    } else {
+      lastTap = now;
+      player.seekWord(-1);
+    }
+  });
+  nextword.addEventListener('click', () => {
+    lastTap = null;
+    player.seekWord(1);
+  });
+  playpause.addEventListener('click', togglePlayback);
+  playpause.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    cwplayer.AutoPlay = !cwplayer.AutoPlay;
+  });
+  cwplayer.addEventListener('indexchanged', updateWordButtons);
+  for (const event of ['play', 'pause', 'stop', 'parameterchanged']) {
+    cwplayer.addEventListener(event, updateTransport);
+  }
+  updateTransport();
+}
+
 window.addEventListener("load", async () => {
   // https://stackoverflow.com/a/25325330
   getElements('*[id]').forEach(e => {
     window[e.id] = e;
   });
   window.modelinks = getElements("button[name='modes']");
+  initTransport();
+  // Keep the player's bindings and move its settings into the header dialog.
+  audioFields.append(cwplayer.configzone.firstElementChild);
+  openSettings.addEventListener('click', () => audioSettings.showModal());
+  closeSettings.addEventListener('click', () => audioSettings.close());
   setMinMax();
   let grplen_options = '';
   for (let i=1; i<=MAX_GROUP_LEN; i++) {
@@ -1255,12 +1331,9 @@ window.addEventListener("load", async () => {
   };
   cwplayer.addEventListener('pause', stopsessiontime);
   cwplayer.addEventListener('stop', stopsessiontime);
-  cwplayer.addEventListener('record', () => {
-    cwplayer.on('stop', _ => loading(false));
-    loading();
-  });
   cwplayer.addEventListener('parameterchanged', (arg) => {
     if (arg == 'AutoPlay') {
+      playpause.classList.toggle('autoplay', cwplayer.AutoPlay);
       message(`Autoplay ${cwplayer.AutoPlay?'':'de'}activated!`);
     } else if (arg == 'Tone') {
       cw_options.tone = cwplayer.Tone;
@@ -1327,16 +1400,20 @@ window.addEventListener("load", async () => {
   customsetclosebtn.addEventListener("click", displayCustomSet);
   selfdl.addEventListener('click', e => {
     e.preventDefault();
+    audioSettings.close();
     selfDownload();
   });
   selfdl.hidden = !window.location.protocol.startsWith('http');
-  cscustom.addEventListener('click', e => {
-    if (e.target !== cscustom) return;
-    const rect = cscustom.getBoundingClientRect();
-    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
-      displayCustomSet(false);
-    }
-  });
+  for (const dialog of [cscustom, audioSettings]) {
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+        if (dialog === cscustom) displayCustomSet(false);
+        else dialog.close();
+      }
+    });
+  }
   cscustom.addEventListener('cancel', () => displayCustomSet(false));
   sessionstatus.addEventListener('click', () => {
     if (!window.mobile) console.log('sessions', sessions);
@@ -1445,7 +1522,7 @@ window.addEventListener("error", (e) => {
   return false;
 });
 function onkeydown(e) {
-  if (!cwplayer) return;
+  if (!cwplayer || audioSettings.open) return;
   e = e || window.event;
   let keyCode = e.charCode || e.keyCode || e.which,
       keycodes = {control: 17, escape: 27, enter: 13, space: 32, scrollend: 35, scrolltop: 36, left: 37, up: 38, right: 39, down: 40 },
@@ -1492,57 +1569,22 @@ function onkeyup(e) {
     if (!key.pressed) return;
     switch(k) {
       case 'playpause':
-        if (cwplayer.Playing) cwplayer.pause();
-        else cwplayer.play();
+        togglePlayback();
         break;
       case 'backtostart':
-        cwplayer.Index = -1;
+        cwplayer.CurrentTime = 0;
         break;
       case 'fwdtoend':
         cwplayer.Index = cwplayer.TextArray.length-1;
         break;
       case 'indexdec':
-        let curidx = cwplayer.Index;
-        let prevword = curidx;
-        if (curidx == 0) {
-          prevword = -1;
-        } else {
-          let mingap = 1;
-          // permet d'éviter les problèmes de mots "infranchissables" (par ex 'E' à > 27WPM)
-          if (new Date().getTime()-key.lastpress < 350) {
-            mingap++;
-          }
-          while (prevword > 0) {
-            prevword = cwplayer.TextArray.lastIndexOf(' ', prevword-1);
-            if (curidx-prevword > mingap && cwplayer.TextArray[prevword] == ' ') {
-              break;
-            }
-          }
-          // à moins d'être revenus au début on est sur un espace, on le saute
-          if (prevword) prevword++;
-        }
-        cwplayer.Index = prevword;
-        cwplayer.CurrentTime = Math.max(-1, cwplayer.CurrentTime-0.2);
+        cwplayer.Player.seekWord(-1);
         break;
       case 'indexinc':
-        let nextword = cwplayer.Index;
-        if (nextword == -1) {
-          nextword = 0;
-        } else {
-          while (nextword < cwplayer.TextArray.length) {
-            nextword++;
-            if (cwplayer.TextArray[nextword] == ' ') {
-              break;
-            }
-          }
-          nextword = Math.min(++nextword, cwplayer.TextArray.length-1);
-        }
-        cwplayer.Index = nextword;
-        cwplayer.CurrentTime = Math.max(-1, cwplayer.CurrentTime-0.2);
+        cwplayer.Player.seekWord(1);
         break;
     }
     key.pressed = false;
-    key.lastpress = new Date().getTime();
   });
 }
 async function updateValues() {

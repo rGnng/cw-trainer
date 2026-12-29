@@ -13,9 +13,10 @@ This fork adapts [spasutto’s CW Trainer](https://github.com/spasutto/cw-traine
 ## Practice on a phone
 
 - Choose a lesson and tap **Play**. Use **Lesson keys** to enter the characters you hear. Turn it off to use your phone’s keyboard. The browser remembers your choice.
-- Open **Practice settings** to adjust groups and spacing, or select **Play my own text**. The gear on the player opens audio settings.
+- Open **Practice settings** to adjust groups and spacing, or select **Play my own text**. Tap the gear in the upper right to adjust audio settings. The default tone is 345 Hz.
+- Tap the center button to play or pause. The side buttons skip to the previous or next word. Double-tap or hold the previous button to return to the beginning. Skipping keeps playback paused if you paused it first.
 - Tap **Check answers** to see your score. Tap a group in the results to hear it again.
-- When using the hosted page, tap the download icon next to the daily timer to save an offline HTML file. Include *Oliver Twist* if you want Free Text offline. The download icon inside the player saves the exercise audio.
+- When using the hosted page, open the gear menu and select **Save CW Trainer for offline use**. Include *Oliver Twist* if you want Free Text offline.
 
 ### Koch mode
 
@@ -28,8 +29,8 @@ Tap **Play character** and enter the character you hear. A correct answer plays 
 
 ## Commands
 *Note* : some of these shortcuts might needs the usage of <kbd>ctrl</kbd> key if input has focus
- - <kbd>space</kbd> : pause
- - <kbd>left</kbd>/<kbd>right</kbd> : fast forward/rewind
+ - <kbd>space</kbd> to play or pause
+ - <kbd>left</kbd>/<kbd>right</kbd> for the previous or next word
  - <kbd>end</kbd>/<kbd>home</kbd> : fast fwd to start/end
  - <kbd>ctrl</kbd>-<kbd>enter</kbd> : submit answers
  - <kbd>ctrl</kbd>-<kbd>R</kbd> : reset
