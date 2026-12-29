@@ -1222,9 +1222,44 @@ function initTransport() {
   let holdTimer;
   let held = false;
   let lastTap = null;
+  let displayedWord = null;
+
+  // -1 means ready to play. The position after the last word means finished.
+  function showWord(index) {
+    const count = player.wordStarts.length;
+    if (wordboxes.childElementCount !== count) {
+      wordboxes.replaceChildren(...Array.from({length: count}, (_, i) => {
+        const box = document.createElement('span');
+        box.textContent = i + 1;
+        return box;
+      }));
+    } else if (index === displayedWord) {
+      return;
+    }
+    displayedWord = index;
+    const boxes = wordboxes.children;
+    for (let i = 0; i < count; i++) {
+      boxes[i].className = i < index ? 'played' : i === index ? 'current' : '';
+    }
+    const total = count === 1 ? '1 word' : count + ' words';
+    wordboxes.setAttribute('aria-label', index < 0 ? total :
+      index === count ? total + ' played' : 'Word ' + (index + 1) + ' of ' + count);
+    if (index < 0) {
+      wordboxes.scrollTop = 0;
+    } else if (count && wordboxes.scrollHeight > wordboxes.clientHeight) {
+      const box = boxes[Math.min(index, count - 1)];
+      const top = box.offsetTop - wordboxes.offsetTop;
+      if (top < wordboxes.scrollTop) wordboxes.scrollTop = top;
+      if (top + box.offsetHeight > wordboxes.scrollTop + wordboxes.clientHeight) {
+        wordboxes.scrollTop = top + box.offsetHeight - wordboxes.clientHeight;
+      }
+    }
+  }
 
   function updateWordButtons() {
-    nextword.disabled = player.Recording || player.WordIndex >= player.wordStarts.length - 1;
+    const index = player.WordIndex;
+    nextword.disabled = player.Recording || index >= player.wordStarts.length - 1;
+    showWord(player.Playing || player.CurrentTime > 0 ? index : -1);
   }
 
   function updateTransport() {
@@ -1277,9 +1312,14 @@ function initTransport() {
     cwplayer.AutoPlay = !cwplayer.AutoPlay;
   });
   cwplayer.addEventListener('indexchanged', updateWordButtons);
-  for (const event of ['play', 'pause', 'stop', 'parameterchanged']) {
-    cwplayer.addEventListener(event, updateTransport);
-  }
+  cwplayer.addEventListener('ended', () => showWord(player.wordStarts.length));
+  // Resume updates the audio clock just after dispatching play.
+  cwplayer.addEventListener('play', () => queueMicrotask(updateTransport));
+  cwplayer.addEventListener('pause', updateTransport);
+  cwplayer.addEventListener('stop', updateTransport);
+  cwplayer.addEventListener('parameterchanged', name => {
+    if (name === 'Text' || player.Playing || player.Paused) updateTransport();
+  });
   updateTransport();
 }
 

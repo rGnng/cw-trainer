@@ -14,6 +14,7 @@ This fork adapts [spasutto’s CW Trainer](https://github.com/spasutto/cw-traine
 
 - Choose a lesson and tap **Play**. Use **Lesson keys** to enter the characters you hear. Turn it off to use your phone’s keyboard. The browser remembers your choice.
 - In Koch mode, open **Practice settings** to adjust groups and spacing, or select **Play my own text**. Tap the gear in the upper right to adjust audio settings. The default tone is 345 Hz.
+- Each numbered box represents one word or group. Pale boxes are upcoming, gold marks the current word, and solid teal marks completed words.
 - Tap the center button to play or pause. Previous replays the gap before the word so you have time to listen. Next jumps straight to the next word. Double-tap or hold the previous button to return to the beginning. Skipping keeps playback paused if you paused it first.
 - Tap **Check answers** to see your score. Tap a group in the results to hear it again.
 - When using the hosted page, open the gear menu and select **Save CW Trainer for offline use**. Include *Oliver Twist* if you want Free Text offline.

@@ -695,6 +695,7 @@ class CWPlayer {
     }
     if (this.playing && this.localTime == localTime) {
       this.stop();
+      this.fireEvent('ended');
     }
   }
   scheduleFromCurrentSymbol() {
@@ -1515,6 +1516,7 @@ class MorsePlayer extends HTMLElement {
     this.options.progressBar = CWPlayer.parsebool(value);
     if (this.prgcont) {
       this.prgcont.style.display = this.options.progressBar ? 'block' : 'none';
+      this.updateDisplayTime();
       this.cwplayer.fireEvent('parameterchanged', 'ProgressBar');
     }
   }
@@ -1602,6 +1604,7 @@ class MorsePlayer extends HTMLElement {
     return tf+s;
   }
   updateDisplayTime() {
+    if (!this.ProgressBar) return;
     let perc = 0;
     if (this.cwplayer.TotalTime>0) {
       perc = 100*this.cwplayer.CurrentTime/this.cwplayer.TotalTime;
