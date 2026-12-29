@@ -1,3 +1,15 @@
+function setDarkMode(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#0d1823' : '#f3f6f9';
+}
+
+let initialDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+try {
+  const saved = localStorage.getItem('cw-theme');
+  if (saved) initialDark = saved === 'dark';
+} catch {}
+setDarkMode(initialDark);
+
 const SVG_INACTIF = 'svg_inactif';
 const HASHSEP = '_';
 const FREETEXT_URL = './freetext/CharlesDickens-OliverTwist.txt';
@@ -29,8 +41,10 @@ const MAX_GROUP_LEN = 11;
 const prosignsmap = new Map();
 const prosignsmaprev = new Map();
 var cwchecking = false;
+let exerciseText = '';
 var cw_options = {
-  lesson : LSN_LETTERS,
+  lesson : LSN_PROSIGNS,
+  typeAnswers: true,
   grouplen : 5,
   groupsnb : 10,
   simple_mode : false,
@@ -244,6 +258,7 @@ async function generateText() {
     cwgentext = generateRandomText(lessonCharacters(), cw_options.grouplen, cw_options.groupsnb);
   }
   cwplayer.Text = cwgentext;
+  exerciseText = cwplayer.Text;
   cwplayer.Index=-1;
   return cwgentext;
 }
@@ -383,7 +398,28 @@ function saveSession() {
     if (window.localStorage) localStorage.setItem('sessions', JSON.stringify(sessions));
   } catch(err){}
 }
+function setTextVisible(visible) {
+  sentText.hidden = !visible;
+  sentText.textContent = visible ? cwplayer.Text : '';
+  revealText.setAttribute('aria-expanded', String(visible));
+  revealText.textContent = visible ? 'Hide sent text' : 'Show sent text';
+}
+
+function updateAnswerMode() {
+  const typing = cw_options.typeAnswers;
+  typeAnswers.checked = typing;
+  cwtext.hidden = iptfree.hidden = zoneresultfree.hidden = !typing;
+  listenOnly.hidden = typing;
+  zoneresult.hidden = !typing || !zonerestext.hasChildNodes();
+  cwsbm.hidden = !typing || cw_options.simple_mode || !zoneresult.hidden;
+  nextSet.textContent = cw_options.simple_mode ? 'Next character' :
+    cw_options.lesson === LSN_FREE_TEXT ? 'Next text' :
+    cw_options.lesson === LSN_SIMPLE_PHRASES ? 'Next phrases' : 'Next groups';
+  setTextVisible(false);
+}
+
 async function verifyCW(e) {
+  if (!cw_options.typeAnswers) return;
   if (!cwplayer || cwchecking) return;
   cwchecking = true;
   if (cw_options.simple_mode) {
@@ -624,8 +660,7 @@ async function verifyKoch(e) { // KOCH MODE
   restable += '</table>';
   zonerestext.innerHTML += restable;
 
-  zoneresult.hidden = false;
-  cwsbm.hidden = true;
+  updateAnswerMode();
   zoneresult.scrollIntoView({block: 'nearest'});
   cwsbm.disabled = false;
   cwchecking = false;
@@ -922,6 +957,9 @@ function decodeParam(val, i) {
     case 18:
       cw_options.qsb = Math.max(CWPlayer.MIN_QSB, Math.min(CWPlayer.MAX_QSB, val));
       break;
+    case 19:
+      cw_options.typeAnswers = val !== 0;
+      break;
   }
 }
 function deferredSaveParam() {
@@ -948,7 +986,8 @@ function saveParams() {
   	round3(cw_options.qrn),
   	round3(cw_options.qrm),
   	(cw_options.headphone_fix?1:0),
-  	round3(cw_options.qsb)];
+    round3(cw_options.qsb),
+    cw_options.typeAnswers ? 1 : 0];
   params = encodeURIComponent(params.join(HASHSEP));
   try {
     window.name = params;
@@ -1106,12 +1145,6 @@ function displayCustomSet(e) {
   });
   customsettext.value=decodeProsigns(cw_options.customset);
 }
-function lessonchanged() {
-  if (sellesson.value == LSN_CUSTOM) {
-    displayCustomSet();
-  }
-  updateValues();
-}
 function togglePlayback() {
   if (cwplayer.Playing) cwplayer.pause();
   else cwplayer.play();
@@ -1228,11 +1261,21 @@ window.addEventListener("load", async () => {
     window[e.id] = e;
   });
   window.modelinks = getElements("button[name='modes']");
+  themeToggle.setAttribute('aria-checked', String(initialDark));
+  themeToggle.addEventListener('click', () => {
+    const dark = !document.documentElement.classList.contains('dark');
+    setDarkMode(dark);
+    themeToggle.setAttribute('aria-checked', String(dark));
+    try { localStorage.setItem('cw-theme', dark ? 'dark' : 'light'); } catch {}
+  });
   initTransport();
   // Keep the player's bindings and move its settings into the header dialog.
   audioFields.append(cwplayer.configzone.firstElementChild);
   initMorseTest();
-  openSettings.addEventListener('click', () => audioSettings.showModal());
+  openSettings.addEventListener('click', () => {
+    audioSettings.showModal();
+    audioSettings.querySelector('.popup-cnt').scrollTop = 0;
+  });
   closeSettings.addEventListener('click', () => audioSettings.close());
   setMinMax();
   let grplen_options = '';
@@ -1249,8 +1292,9 @@ window.addEventListener("load", async () => {
   selews.value = cw_options.ews;
   cwplayer.addEventListener('play', () => {
     // on ne focus le texte que si on vient de démarrer la lecture, qu'on est en mode normal et qu'on est pas en train d'écouter un résultat
+    if (cw_options.simple_mode && !cw_options.typeAnswers) replay.textContent = 'Replay character';
     if (!cw_options.simple_mode && !getElements('a[name="listen"].active').length && cwplayer.CurrentTime < 0.5) {
-      if (!window.mobile) cwtext.focus();
+      if (!window.mobile && cw_options.typeAnswers) cwtext.focus();
       if (window.mobile) practice.scrollIntoView({block: 'nearest'});
     }
     lastplaystart = new Date().getTime()/1000 + (cwplayer.CurrentTime<cwplayer.PreDelay ? cwplayer.PreDelay-cwplayer.CurrentTime : 0);
@@ -1307,13 +1351,40 @@ window.addEventListener("load", async () => {
   window.mobile = isTouchDevice();
   replay.addEventListener('click', () => {
     if (cwchecking || window.isLoading) return;
+    if (!cw_options.typeAnswers) {
+      cwplayer.stop();
+      cwplayer.play();
+      return;
+    }
     iptfree.value = ' ';
     verifyCW();
   });
+  typeAnswers.addEventListener('change', () => {
+    cw_options.typeAnswers = typeAnswers.checked;
+    // A replay from the results table may have replaced the exercise with one group.
+    const replaying = zonerestext.querySelector('a.active');
+    if (!typeAnswers.checked && replaying) {
+      cwplayer.stop();
+      replaying.classList.remove('active');
+      cwplayer.PreDelay = 2;
+      cwplayer.Text = exerciseText;
+    }
+    updateAnswerMode();
+    saveParams();
+  });
+  revealText.addEventListener('click', () => setTextVisible(sentText.hidden));
+  nextSet.addEventListener('click', async () => {
+    if (window.isLoading) return;
+    await updateValues();
+    if (cwplayer.Text && !cwplayer.AutoPlay) cwplayer.play();
+  });
+  let kochLesson;
   modelinks.forEach(button => {
     button.addEventListener('click', () => {
       const simple = button.dataset.mode === 'simple';
       if (simple === cw_options.simple_mode) return;
+      if (simple) kochLesson = sellesson.value;
+      else if (kochLesson) sellesson.value = kochLesson;
       cw_options.simple_mode = simple;
       updateValues();
     });
@@ -1343,7 +1414,7 @@ window.addEventListener("load", async () => {
   });
   document.body.addEventListener("keydown",  onkeydown);
   document.body.addEventListener("keyup", onkeyup);
-  sellesson.addEventListener("change", lessonchanged);
+  sellesson.addEventListener("change", updateValues);
   grplen.addEventListener("change", updateValues);
   groupsnb.addEventListener("change", () => {
     groupsnb.value = Math.min(250, Math.max(1, parseInt(groupsnb.value, 10) || 1));
@@ -1370,11 +1441,11 @@ window.addEventListener("load", async () => {
   retrybtn.addEventListener("click", updateValues);
   prevlesson.addEventListener("click", () => {
     sellesson.selectedIndex--;
-    lessonchanged();
+    updateValues();
   });
   nxtlesson.addEventListener("click", () => {
     sellesson.selectedIndex++;
-    lessonchanged();
+    updateValues();
   });
   cfgcustom.addEventListener("click", displayCustomSet);
   chkwrand.addEventListener("change", (e) => {
@@ -1387,12 +1458,6 @@ window.addEventListener("load", async () => {
   });
   iptfree.addEventListener('input', e => {
     if (!e.isComposing && iptfree.value) verifyCW();
-  });
-  cwtitle.addEventListener("dblclick", () => {
-    cwplayer.ClearZone = !cwplayer.ClearZone;
-    if (cwplayer.ClearZone) {
-      message(`Cheating mode activated!`);
-    }
   });
   zoneresultfree.addEventListener('dblclick', (e) => {
     cw_options.displaystatistics=!cw_options.displaystatistics;
@@ -1450,7 +1515,8 @@ function onkeydown(e) {
     updateValues();
   } else if (e.ctrlKey && keyCode === keycodes.enter) {
     e.preventDefault();
-    verifyCW();
+    if (cw_options.typeAnswers) verifyCW();
+    else revealText.click();
   } else if (keyCode !== keycodes.control && !cw_options.simple_mode && isPlayKeybCtrlOk) {
     let playControls = {
       [keycodes.space] : 'playpause', 
@@ -1505,7 +1571,7 @@ async function updateValues() {
     o.title=cw_options.simple_mode?'disabled in simple mode':'';
   });
   if (cw_options.simple_mode && sellesson.value > LSN_CUSTOM) {
-    sellesson.value = LSN_CUSTOM;
+    sellesson.value = LSN_LETTERS;
   }
   // A prosign-only custom set cannot supply a single-character answer.
   if (cw_options.simple_mode && sellesson.value == LSN_CUSTOM &&
@@ -1545,14 +1611,13 @@ async function updateValues() {
   const lastLesson = cw_options.simple_mode ? LSN_CUSTOM : LSN_FREE_TEXT;
   nxtlesson.disabled = cw_options.lesson >= lastLesson;
   prevlesson.disabled = cw_options.lesson <= LSN_LETTERS;
-  zoneresult.hidden = true;
-  cwsbm.hidden = cw_options.simple_mode;
   practiceoptions.hidden = cw_options.simple_mode;
   chkwrandwrapper.hidden = !cw_options.simple_mode;
   effspeed.hidden = cw_options.simple_mode;
   cwplayer.configfields.EffWPM.closest('.audio-row').hidden = cw_options.simple_mode;
   cwplayer.configfields.EWS.closest('.audio-row').hidden = cw_options.simple_mode;
-  zonerestext.innerHTML = '';
+  zonerestext.replaceChildren();
+  updateAnswerMode();
   zonefree.style.display = cw_options.simple_mode?'block':'none';
   zonekoch.hidden = cw_options.simple_mode;
   wordboxes.setAttribute('aria-hidden', cw_options.lesson === LSN_SIMPLE_PHRASES || cw_options.lesson === LSN_FREE_TEXT);
@@ -1577,7 +1642,7 @@ async function updateValues() {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', active);
   });
-  if (!window.mobile && !cscustom.open && !lessonoptions.contains(document.activeElement)) {
+  if (cw_options.typeAnswers && !window.mobile && !cscustom.open && !lessonoptions.contains(document.activeElement)) {
     (cw_options.simple_mode ? iptfree : cwtext).focus();
   }
   saveParams();

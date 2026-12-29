@@ -48,7 +48,6 @@ The `morse-player` tag accept some attributes (case insensitive) :
  - **predelay** (_default to 0 s_) : a time in seconds before playing the first symbol
  - **autoplay** (_default to false_) : if set to "true", a change in the text automatically starts playing
  - **progessbar** (_default to true_) : if set to false the playing/progress bar is hidden
- - **clearzone** (_default to false_) : if set to true, a zone under the player displays the currently playing symbols
  - **configbutton** (_default to true_) : if set to true, add a settings zone
  - **downloadbutton** (_default to false_) : if set to true, add a "download to .wav" button
  - **hpfix** (_default to false_) : set it to true if you experience truncation of symbols while using USB/Bluetooth headphones on Android devices
@@ -79,7 +78,6 @@ player.Text = "VE3YYY de F8XXX {AS}";
  - **TextArray** : get an array of the current text, including prosigns. Each element is either a *letter/number/punctuation* or a *prosign*.
  - **Index** : get or set the playing's index (**in the TextArray property !**)
  - **ProgressBar** : display/hide the progress bar
- - **ClearZone** : display/hide the clear text zone (currently playing)
  - **ConfigButton** : display/hide the settings button
  - **DownloadButton** : display/hide the download button
  - **HPFix** : set it to true if you experience truncation of symbols while using USB/Bluetooth headphones on Android devices

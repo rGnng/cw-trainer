@@ -15,6 +15,8 @@ This fork adapts [spasutto’s CW Trainer](https://github.com/spasutto/cw-traine
 - Tap the lesson name below the speed controls to choose a lesson. Tap it again to collapse the dropdown, then tap **Play**. Tap the answer field and type what you hear using your device’s keyboard.
 - Tap **−** or **+** to change speed. In Koch mode, open the lesson dropdown to adjust group length, group count, and word spacing. Tap the value itself to type a number or select a length.
 - Tap the gear in the upper right for audio settings. The default tone is 345 Hz. To hear your own text, enter it in **Text to Morse test** and tap **Play**. This pauses practice and keeps your answers intact.
+- To listen without scoring, turn off **Type answers** in Audio settings. Tap **Show sent text** to reveal the exercise. **Next groups** hides the text and plays a fresh set. Simple mode advances one character at a time.
+- Tap the moon or sun next to the gear to switch themes. The browser remembers your choice.
 - Each box represents one word or group. Simple phrases and Free Text hide the boxes. Pale boxes are upcoming, gold marks the current word, and solid teal marks completed words.
 - Tap the center button to play or pause. Previous replays the gap before the word so you have time to listen. Next jumps straight to the next word. Double-tap or hold the previous button to return to the beginning. Skipping keeps playback paused if you paused it first.
 - Tap **Check answers** to see your score. Tap a group in the results to hear it again.
@@ -24,7 +26,7 @@ This fork adapts [spasutto’s CW Trainer](https://github.com/spasutto/cw-traine
 
 Choose a practice set and copy the groups you hear. Try 20–25 WPM with an effective speed of 10 WPM. To slow down the exercise, lower **Eff. WPM** or increase **Extra word spacing** in seconds.
 
-**Letters** is the default. You can also choose Numbers, Symbols, Custom, Prosigns, Callsigns, Simple phrases or Free Text. Use **Custom** to pick your own characters. Free Text uses excerpts from [Oliver Twist](https://www.gutenberg.org/ebooks/730) by Charles Dickens.
+**Prosigns** is the default for new users. You can also choose Letters, Numbers, Symbols, Custom, Callsigns, Simple phrases or Free Text. Choose **Custom** and tap **Edit** to pick your own characters. Free Text uses excerpts from [Oliver Twist](https://www.gutenberg.org/ebooks/730) by Charles Dickens.
 
 ### Simple mode
 
@@ -38,7 +40,6 @@ Use **Focus on mistakes** beside WPM to hear missed characters more often. Tap *
  - <kbd>ctrl</kbd>-<kbd>enter</kbd> : submit answers
  - <kbd>ctrl</kbd>-<kbd>R</kbd> : reset
  - **right click on  play** (long click on touch devices) to activate "Automatic start"
- - **double click on app's name** to display symbols currently being played
 
 ## Reuse
 
@@ -89,6 +90,6 @@ More infos [here](morseplayer.md) & [samples here](samples.html)
     }
   </style>
   <morse-player id="player1" text="cq cq cq de F8XYZ" progressbar="false" predelay="2"></morse-player>
-  <morse-player id="player2" clearzone="true">this text is played in morse</morse-player>
+  <morse-player id="player2">this text is played in morse</morse-player>
   <morse-player id="player3" wpm="25" effwpm="17" tone="1000" configbutton="false">this also</morse-player>
 ```

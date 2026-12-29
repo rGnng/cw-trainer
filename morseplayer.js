@@ -950,11 +950,10 @@ class WAV {
 class MorsePlayer extends HTMLElement {
   static get TAG() { return "morse-player"; }
   static get SVG_INACTIF() { return 'svg_inactif'; }
-  static observedAttributes = ['player', 'playing', 'paused', 'autoplay', 'currenttime', 'wpm', 'effwpm', 'ews', 'tone', 'volume', 'keyingquality', 'predelay', 'text', 'index', 'progressbar', 'clearzone', 'configbutton', 'downloadbutton', 'hpfix', 'qrn', 'qsb', 'qrm'];
+  static observedAttributes = ['player', 'playing', 'paused', 'autoplay', 'currenttime', 'wpm', 'effwpm', 'ews', 'tone', 'volume', 'keyingquality', 'predelay', 'text', 'index', 'progressbar', 'configbutton', 'downloadbutton', 'hpfix', 'qrn', 'qsb', 'qrm'];
 
   static DEFAULT_OPTIONS = {
     progressBar : true,
-    clearZone : false,
     configButton : true,
     downloadButton : false,
     qrm: 0
@@ -1000,7 +999,6 @@ class MorsePlayer extends HTMLElement {
       if (defaultkeys.includes(k)) delete options[k];
     });
     this.ProgressBar = options.progressBar;
-    this.ClearZone = options.clearZone;
     this.ConfigButton = options.configButton;
     this.DownloadButton = options.downloadButton;
     this.QRM = options.qrm;
@@ -1029,14 +1027,6 @@ class MorsePlayer extends HTMLElement {
     const wrapper = document.createElement("div");
     wrapper.id="player";
     wrapper.setAttribute("part", "player");
-
-    const czwrapper = document.createElement("div");
-    czwrapper.id="czwrapper";
-    const clearzone = document.createElement("table");
-    clearzone.id="clearzone";
-    clearzone.insertRow();
-    clearzone.insertRow();
-    czwrapper.appendChild(clearzone);
 
     const configzone = document.createElement("div");
     configzone.id="configzone";
@@ -1199,50 +1189,16 @@ class MorsePlayer extends HTMLElement {
         font-family: sans-serif;
         font-size: inherit;
       }
-      #czwrapper {
-        background-color: #ccc;
-        border-left: solid 2px #ccc;
-        overflow: hidden;
-        margin-left:auto;
-        margin-right:auto;
-        text-align:right;
-        overflow:hidden;
-        white-space: nowrap;
-      }
-      #clearzone {
-        display: none;
-        background-color: #ccc;
-        overflow: hidden;
-        font-size: 0.8em;
-        font-family: monospace;
-        user-select: none;
-      }
-      #clearzone td {
-        background-color: #f8f8f8;
-        text-align: center;
-        min-width: 30px;
-        cursor: pointer;
-      }
-      #clearzone td:hover {
-        background-color: #e8e8e8;
-      }
-      .currentchar {
-        background-color: yellow !important;
-      }
       .cfggear {
         fill: #ddd;
       }
       #btnconfig svg { pointer-events: none; }
-      .prosign {
-        text-decoration-line: overline;
-      }
     `;
     }
 
     // Attach the created elements to the shadow dom
     shadow.appendChild(style);
     shadow.appendChild(wrapper);
-    shadow.appendChild(czwrapper);
     // html layout
     {
     wrapper.innerHTML = `
@@ -1320,8 +1276,6 @@ class MorsePlayer extends HTMLElement {
     this.playperc = this.shadowRoot.getElementById('playperc');
     this.playtime = this.shadowRoot.getElementById('playtime');
     this.prgcont = this.shadowRoot.getElementById('prgcont');
-    this.clearzone = clearzone;
-    this.czwrapper = czwrapper;
     this.configzone = configzone;
     this.configfields = {};
     [...configzone.querySelectorAll('input')].filter(f => f.id.startsWith('val_')).forEach(f => this.configfields[f.id.substring(4)] = f );
@@ -1339,7 +1293,6 @@ class MorsePlayer extends HTMLElement {
     this.cwplayer.addEventListener('stop', () => {
       this.qrmgenerator.stop();
       this.updateButtonsState();
-      this.updateClearZone();
     });
     this.cwplayer.addEventListener('parameterchanged', (name) => {
       this.updateFields(name);
@@ -1347,14 +1300,10 @@ class MorsePlayer extends HTMLElement {
         this.updateDisplayTime();
         this.updateButtonsState();
       }
-      if (name === 'Text') {
-        this.constructClearZone();
-      }
     });
     this.cwplayer.addEventListener('indexchanged', () => {
       if (!this.cwplayer.Playing) this.updateDisplayTime();
       this.updateButtonsState();
-      this.updateClearZone();
     });
     this.btnplay.onclick = this.play.bind(this);
     this.btnpause.onclick = this.pause.bind(this);
@@ -1401,7 +1350,6 @@ class MorsePlayer extends HTMLElement {
     });
 
     if (!this.options.progressBar) this.prgcont.style.display='none';
-    if (this.options.clearZone) this.clearzone.style.display='table';
     if (!this.options.configButton) this.btnconfig.style.display='none';
     if (!this.options.downloadButton) this.btndownload.style.display='none';
 
@@ -1409,43 +1357,8 @@ class MorsePlayer extends HTMLElement {
       this.cwplayer.Text = this.innerHTML.trim();
     }
 
-    const csStartDragging = (e) => {
-      this.czDragElement = e.srcElement;
-      this.czMoves = 0;
-      this.czMouseDown = true;
-      this.czStartX = (e.pageX ?? e.touches[0]?.pageX ?? 0) - this.czwrapper.offsetLeft;
-      this.czScrollLeft = this.czwrapper.scrollLeft;
-    };
-    
-    const czStopDragging = (e) => {
-      this.czMouseDown = false;
-      if (this.czMoves > 2/* && this.czDragElement !== e.srcElement*/) this.czJustScrolled = true;
-    };
-    
-    const czMove = (e) => {
-      //e.preventDefault();
-      if(!this.czMouseDown) { return; }
-      this.czMoves++;
-      const x = (e.pageX ?? e.touches[0]?.pageX ?? 0) - this.czwrapper.offsetLeft;
-      const scroll = x - this.czStartX;
-      this.czwrapper.scrollLeft = this.czScrollLeft - scroll;
-    };
-
-    if (!this.mobile) {
-      this.czwrapper.addEventListener('mousemove', czMove, false);
-      this.czwrapper.addEventListener('mousedown', csStartDragging, false);
-      this.czwrapper.addEventListener('mouseup', czStopDragging, false);
-      this.czwrapper.addEventListener('mouseleave', czStopDragging, false);
-    } else {
-      this.czwrapper.addEventListener('touchmove', czMove, false);
-      this.czwrapper.addEventListener('touchstart', csStartDragging, false);
-      this.czwrapper.addEventListener('touchend', czStopDragging, false);
-      this.czwrapper.addEventListener('touchcancel', czStopDragging, false);
-    }
-
     this.updateDisplayTime();
     this.updateButtonsState();
-    this.constructClearZone();
     this.updateFields();
   }
   attributeChangedCallback(name, oldValue, newValue) {
@@ -1518,16 +1431,6 @@ class MorsePlayer extends HTMLElement {
       this.prgcont.style.display = this.options.progressBar ? 'block' : 'none';
       this.updateDisplayTime();
       this.cwplayer.fireEvent('parameterchanged', 'ProgressBar');
-    }
-  }
-  get ClearZone() { return this.options.clearZone; }
-  set ClearZone(value) {
-    this.options.clearZone = CWPlayer.parsebool(value);
-    if (this.clearzone) {
-      this.constructClearZone();
-      this.clearzone.style.display = this.options.clearZone ? 'table' : 'none';
-      this.updateClearZone();
-      this.cwplayer.fireEvent('parameterchanged', 'ClearZone');
     }
   }
   get ConfigButton() { return this.options.configButton; }
@@ -1648,47 +1551,6 @@ class MorsePlayer extends HTMLElement {
     applyClass(this.btnplay);
     applyClass(this.btnpause);
     applyClass(this.btndownload);
-  }
-  constructClearZone() {
-    if (!this.options.clearZone) return;
-    let trc = this.clearzone.rows[0];
-    let trm = this.clearzone.rows[1];
-    trc.innerHTML = trm.innerHTML = '';
-    let title = 'set next playing symbol to this';
-    this.cwplayer.TextArray.forEach((c,i) => {
-      let caction = (e) => {
-        if (this.czJustScrolled) {
-          this.czJustScrolled = false;
-          return;
-        }
-        this.cwplayer.Index = e.srcElement?.dataset?.index;
-      };
-      let cell = trc.insertCell();
-      cell.title = title;
-      cell.dataset.index = i;
-      cell.addEventListener('touchend', caction);
-      cell.addEventListener('click', caction);
-      cell.innerHTML = c;
-      if (c.length > 1) cell.classList.add('prosign');
-      cell = trm.insertCell();
-      cell.title = title;
-      cell.dataset.index = i;
-      cell.addEventListener('touchend', caction);
-      cell.addEventListener('click', caction);
-      cell.innerHTML = CWPlayer.translate(c.length>1?`{${c}}`:c);
-    });
-  }
-  updateClearZone() {
-    if (!this.options.clearZone) return;
-    [...this.shadowRoot.querySelectorAll('.currentchar')].forEach(e => e.classList.remove('currentchar'));
-    let idx = this.cwplayer.Index;
-    if (idx<0 || idx>=this.clearzone.rows[0].cells.length) {
-      return;//idx = this.cwplayer.TextArray.length;
-    }
-    let cells = [this.clearzone.rows[0].cells[idx], this.clearzone.rows[1].cells[idx]];
-    cells.forEach(c => c?.classList.add('currentchar'));
-    cells[0]?.scrollIntoView({ block: 'nearest' });
-    this.czwrapper.scrollLeft+=2;
   }
 }
 
