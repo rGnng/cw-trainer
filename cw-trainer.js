@@ -328,7 +328,7 @@ async function generateText() {
     cwplayer.Text = '';
     if (cw_options.simple_mode) {
       let oels = Array.isArray(els) ? els : [];
-      els = lessonKeys();
+      els = lessonCharacters();
       if (cw_options.wrand) {
         if (oels.length != els.length || els.length != pmf.length || els.some(e => !oels.includes(e))) {
           reinitPMF();
@@ -353,7 +353,7 @@ async function generateText() {
     } else if (cw_options.lesson==LSN_FREE_TEXT) {
       cwgentext = await generateFreeText();
     } else {
-      cwgentext = generateRandomText(lessonKeys(), cw_options.grouplen, cw_options.groupsnb);
+      cwgentext = generateRandomText(lessonCharacters(), cw_options.grouplen, cw_options.groupsnb);
     }
     cwplayer.Text = cwgentext;
     cwplayer.Index=-1;
@@ -444,23 +444,6 @@ function formatTestString({ str1, str2, sequences }) {
   }
   html += gap(str1.slice(i), str2.slice(j));
   return html;
-}
-function enterKey(value) {
-  if (cwchecking || window.isLoading) return;
-  if (cw_options.simple_mode) {
-    iptfree.value = value;
-    verifyCW();
-    return;
-  }
-  let start = cwtext.selectionStart;
-  const end = cwtext.selectionEnd;
-  if (value === '' && start === end) {
-    const prosign = cwtext.value.slice(0, start).match(/{[A-Z]+}$/i);
-    start = Math.max(0, start - (prosign ? prosign[0].length : 1));
-  }
-  cwtext.setRangeText(value, start, end, 'end');
-  cwtext.dispatchEvent(new Event('input', {bubbles: true}));
-  if (cwtext.selectionEnd === cwtext.value.length) cwtext.scrollTop = cwtext.scrollHeight;
 }
 var fact = [];
 function factorial(n) {
@@ -765,8 +748,7 @@ async function verifyKoch(e) { // KOCH MODE
   zonerestext.innerHTML += restable;
 
   zoneresult.hidden = false;
-  zonedkb.hidden = cwsbm.hidden = true;
-  updateKeyboard();
+  cwsbm.hidden = true;
   zoneresult.scrollIntoView({block: 'nearest'});
   cwsbm.disabled = false;
   cwchecking = false;
@@ -921,35 +903,14 @@ async function selfDownload() {
   download(page);
   loading(false);
 }
-function lessonKeys() {
-  const {lesson, freelisten, customset, simple_mode} = cw_options;
-  if (freelisten || lesson >= LSN_CALLSIGNS) return [...ALPHA, ...NUMBERS, ...SYMBOLS, '{', '}'];
+function lessonCharacters() {
+  const {lesson, customset, simple_mode} = cw_options;
   if (lesson === LSN_LETTERS) return [...ALPHA];
   if (lesson === LSN_NUMBERS) return [...NUMBERS];
   if (lesson === LSN_SYMBOLS) return [...SYMBOLS];
-  if (lesson === LSN_PROSIGNS) return PROSIGNS;
   return [...customset].map(decodeProsigns).filter(c => !simple_mode || c.length === 1);
 }
 
-function updateKeyboard() {
-  const enabled = usekeypad.checked && zoneresult.hidden;
-  for (const input of [cwtext, iptfree]) {
-    input.inputMode = enabled ? 'none' : 'text';
-  }
-  keyboard.hidden = !enabled;
-  if (!enabled) return;
-  keyboard.querySelector('.edits').hidden = cw_options.simple_mode;
-  const keys = lessonKeys();
-  keygrid.replaceChildren();
-  keygrid.style.setProperty('--columns', Math.min(keys.length, keys.some(key => key.length > 1) ? 3 : 6));
-  for (const value of keys) {
-    const button = document.createElement('button');
-    button.textContent = value.replace(/[{}]/g, '') || value;
-    if (value.length > 1) button.className = 'prosign';
-    button.addEventListener('click', () => enterKey(value));
-    keygrid.appendChild(button);
-  }
-}
 function setMinMax() {
   selwpm.min = CWPlayer.MIN_WPM;
   selwpm.max = CWPlayer.MAX_WPM;
@@ -1346,7 +1307,7 @@ window.addEventListener("load", async () => {
   cwplayer.addEventListener('play', () => {
     // on ne focus le texte que si on vient de démarrer la lecture, qu'on est en mode normal et qu'on est pas en train d'écouter un résultat
     if (!cw_options.simple_mode && !cw_options.freelisten && !getElements('a[name="listen"].active').length && cwplayer.CurrentTime < 0.5) {
-      if (!usekeypad.checked || !window.mobile) cwtext.focus();
+      if (!window.mobile) cwtext.focus();
       if (window.mobile) practice.scrollIntoView({block: 'nearest'});
     }
     lastplaystart = new Date().getTime()/1000 + (cwplayer.CurrentTime<cwplayer.PreDelay ? cwplayer.PreDelay-cwplayer.CurrentTime : 0);
@@ -1400,23 +1361,11 @@ window.addEventListener("load", async () => {
     }
   });
   window.mobile = isTouchDevice();
-  usekeypad.checked = window.mobile;
-  try {
-    const preference = localStorage.getItem('lessonKeys');
-    if (preference !== null) usekeypad.checked = preference === 'true';
-  } catch (err) {}
-  usekeypad.addEventListener('change', () => {
-    try { localStorage.setItem('lessonKeys', usekeypad.checked); } catch (err) {}
-    updateKeyboard();
-    if (!usekeypad.checked) {
-      (cw_options.simple_mode ? iptfree : cwtext).focus();
-    }
+  replay.addEventListener('click', () => {
+    if (cwchecking || window.isLoading) return;
+    iptfree.value = ' ';
+    verifyCW();
   });
-  // Keep the selection intact when tapping a key after moving the caret.
-  keyboard.addEventListener('mousedown', e => e.preventDefault());
-  spacekey.addEventListener('click', () => enterKey(' '));
-  backspace.addEventListener('click', () => enterKey(''));
-  replay.addEventListener('click', () => enterKey(' '));
   modelinks.forEach(button => {
     button.addEventListener('click', () => {
       const simple = button.dataset.mode === 'simple';
@@ -1669,7 +1618,6 @@ async function updateValues() {
   nxtlesson.disabled = cw_options.lesson >= lastLesson || sellesson.disabled;
   prevlesson.disabled = cw_options.lesson <= LSN_LETTERS || sellesson.disabled;
   zoneresult.hidden = true;
-  zonedkb.hidden = false;
   cwsbm.hidden = cw_options.freelisten || cw_options.simple_mode;
   cwtext.placeholder = cw_options.freelisten ? 'Type text to play' : 'Type what you hear';
   lessonrow.hidden = sellesson.disabled;
@@ -1699,7 +1647,6 @@ async function updateValues() {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', active);
   });
-  updateKeyboard();
   if (!window.mobile && !cscustom.open) {
     (cw_options.simple_mode ? iptfree : cwtext).focus();
   }

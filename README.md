@@ -7,12 +7,12 @@ Offline Morse code (CW) trainer. Inspired by the great [LCWO.net](https://lcwo.n
 This fork adapts [spasutto’s CW Trainer](https://github.com/spasutto/cw-trainer) for touch screens. Open `cw-trainer.html` in a browser, or serve the repository as a static site. For a local preview, run `python3 -m http.server 8000` and open [the trainer](http://localhost:8000/cw-trainer.html).
 
 <p align="center">
-  <a href="images/screenshot.png"><img src="images/screenshot.png" width="300" alt="CW Trainer on a phone with the Letters keypad"></a>
+  <a href="images/screenshot.png"><img src="images/screenshot.png" width="300" alt="CW Trainer on a phone in Koch mode"></a>
 </p>
 
 ## Practice on a phone
 
-- Choose a lesson and tap **Play**. Use **Lesson keys** to enter the characters you hear. Turn it off to use your phone’s keyboard. The browser remembers your choice.
+- Choose a lesson and tap **Play**. Tap the answer field and type what you hear using your device’s keyboard.
 - In Koch mode, open **Practice settings** to adjust groups and spacing, or select **Play my own text**. Tap the gear in the upper right to adjust audio settings. The default tone is 345 Hz.
 - Each box represents one word or group. Pale boxes are upcoming, gold marks the current word, and solid teal marks completed words.
 - Tap the center button to play or pause. Previous replays the gap before the word so you have time to listen. Next jumps straight to the next word. Double-tap or hold the previous button to return to the beginning. Skipping keeps playback paused if you paused it first.

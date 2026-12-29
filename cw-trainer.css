@@ -64,7 +64,7 @@ a { color: var(--accent); text-decoration: none; }
   gap: 12px;
   grid-template-columns: minmax(0, 1fr);
 }
-header, .edits, .speed, #lessonrow, .setting {
+header, .speed, #lessonrow, .setting {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -72,7 +72,7 @@ header, .edits, .speed, #lessonrow, .setting {
 }
 h1, h2 { font-size: 20px; letter-spacing: -.6px; margin: 0; }
 h1 { white-space: nowrap; }
-h1, #sessionstatus, #openSettings, #backspace {
+h1, #sessionstatus, #openSettings {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -127,7 +127,7 @@ h1, #sessionstatus, #openSettings, #backspace {
 }
 #sellesson { flex: 1; text-align: center; text-align-last: center; }
 #zonetrainer:not(.lessoncustom) #cfgcustom { display: none; }
-.speed, details, #zonedkb, #zoneresultfree, dialog label {
+.speed, details, #zoneresultfree, dialog label {
   color: var(--muted);
   font-size: 14px;
 }
@@ -244,7 +244,7 @@ details > label { display: block; line-height: 44px; }
   border-top: 1px solid var(--line);
 }
 
-/* Transcription and touch input */
+/* Transcription */
 #cwtext, #iptfree {
   display: block;
   width: 100%;
@@ -262,36 +262,8 @@ details > label { display: block; line-height: 44px; }
   height: 90px;
 }
 #zonekoch { display: contents; }
-@media (min-height: 480px) {
-  #practice:has(#keyboard:not([hidden])) :is(#cwtext, #zonefree) {
-    position: sticky;
-    top: env(safe-area-inset-top, 0px);
-    z-index: 1;
-  }
-  #zonefree { background: var(--page); }
-}
 #zoneresultfree { text-align: center; margin-top: 8px; }
-#zonedkb { display: flex; width: fit-content; margin-left: auto; align-items: center; min-height: 44px; font-weight: 500; }
-#keyboard { padding-top: 4px; margin-bottom: 12px; }
-#keygrid {
-  display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  gap: 6px;
-}
-#keyboard button {
-  padding: 4px;
-  box-shadow: 0 2px 0 #ccd9e2;
-  font-size: 20px;
-  min-height: 48px;
-}
-#keygrid:has(:last-child:nth-child(-n+4)) button { font-size: 26px; min-height: 60px; }
-#keyboard .prosign { font-size: 15px; text-decoration: overline; overflow-wrap: anywhere; }
-.edits { margin-top: 8px; }
-#keyboard .edits button { background: #e3ebf1; font-size: 16px; }
-#spacekey { flex: 2; }
-#backspace { flex: 1; }
-#keyboard button:active { transform: translateY(2px); background: #c1efe5; box-shadow: none; }
-#cwsbm { margin-top: 4px; }
+#cwsbm { margin-top: 12px; }
 
 /* Results */
 #zoneresult { margin-top: 12px; text-align: center; scroll-margin-bottom: 12px; }
@@ -401,30 +373,14 @@ legend { font-weight: bold; }
     align-self: start;
   }
   #setup:has(details:not([hidden], [open])) { margin-bottom: 0; }
-  #zonefree { background: white; }
 }
 @media (max-height: 700px) {
   #zonetrainer { gap: 6px 14px; }
   #cwtext { height: 74px; margin-top: 8px; }
   #lessonrow, .speed { margin-top: 6px; }
-  #keyboard button { min-height: 44px; }
-  #keygrid:has(:last-child:nth-child(-n+4)) button { min-height: 48px; }
 }
 @media (min-width: 660px) and (max-height: 480px) {
   #setup, #practice { padding: 0; background: transparent; border: 0; }
-  #zonefree { background: var(--page); }
   #playerpanel { padding-block: 0 6px; }
   #cwtext { height: 56px; }
-  #keyboard { margin-bottom: 6px; }
-  #keygrid:has(:last-child:nth-child(-n+2)) {
-    flex: 1;
-  }
-  #keyboard:has(#keygrid :last-child:nth-child(-n+2)) {
-    display: flex;
-    gap: 6px;
-  }
-  #keyboard:has(#keygrid :last-child:nth-child(-n+2)) .edits {
-    flex: 1;
-    margin-top: 0;
-  }
 }
