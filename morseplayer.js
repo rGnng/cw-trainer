@@ -101,7 +101,7 @@ class CWPlayer {
     this.endtime = this.starttime = this.lastpausetime = this.totalpausetime = this.totaltime = 0;
     this.stime = [];
     this.wordStarts = [];
-    this.recording = this.booping = this.playing = this.paused = false;
+    this.starting = this.recording = this.booping = this.playing = this.paused = false;
     this.events = {};
     this.onplayend = null;
     this.options = {...CWPlayer.DEFAULT_OPTIONS};
@@ -521,10 +521,65 @@ class CWPlayer {
     this.master.gain.setValueAtTime(Math.pow(this.options.volume*10, 2)/100, this.context.currentTime);
   }
 
+  // Safari can leave a live context interrupted, or "running" with a frozen clock.
+  // Never wait indefinitely for resume(): it may require a fresh user gesture.
+  recoverAudio() {
+    const ctx = this.context;
+    if (!ctx || this.recording || this.starting || document.hidden) return;
+    clearTimeout(this.clockTimer);
+    this.clockTimer = null;
+    if (!this.playing && !this.booping) {
+      // Leave paused players quiet. Recreate interrupted audio on the next tap.
+      if (ctx.state !== 'running') this.resetAudio();
+      return;
+    }
+    if (ctx.state === 'closed') {
+      this.resetAudio();
+      return;
+    }
+    const start = ctx.currentTime;
+    const stalled = () => this.context === ctx && !document.hidden &&
+      !this.recording && (ctx.state !== 'running' || ctx.currentTime <= start);
+    const resume = () => {
+      if (this.context === ctx && !document.hidden && ctx.state !== 'closed') {
+        ctx.resume().catch(() => {});
+      }
+    };
+    if (ctx.state !== 'running') resume();
+    this.clockTimer = setTimeout(() => {
+      this.clockTimer = null;
+      if (!stalled()) return;
+      // Reconnect the audio output when WebKit reports a false running state.
+      if (ctx.state === 'running') ctx.suspend().then(resume, resume);
+      else resume();
+      this.clockTimer = setTimeout(() => {
+        this.clockTimer = null;
+        if (stalled()) this.resetAudio();
+      }, 500);
+    }, 300);
+  }
+
+  resetAudio() {
+    clearTimeout(this.clockTimer);
+    this.clockTimer = null;
+    if (this.playing) this.pause();
+    const ctx = this.context;
+    this.context = null;
+    if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
+  }
+
   async initAudio(offline = false) {
     if (!offline) {
       if (this.recording) return;
       this.context = new (window.AudioContext || window.webkitAudioContext)();
+      this.context.addEventListener('statechange', ({target}) => {
+        // An interruption may arrive after the page has already become visible.
+        if (this.context === target && this.playing && !this.clockTimer && target.state !== 'running') {
+          this.recoverAudio();
+        }
+      });
+      // Run inside the tap handler, before awaiting the noise worklet.
+      if (this.context.state !== 'running') this.context.resume().catch(() => {});
     } else {
       this.context = new OfflineAudioContext(2, 44100 * (this.totaltime+0.5), 44100);
     }
@@ -543,7 +598,7 @@ class CWPlayer {
       this.noise = noise;
       this.noise.quantity.value = 0;
       termnode = this.noise;
-      this.gainqsb.connect(this.noise);
+      this.gainqsb.connect(this.noise.InputNode);
     }
     this.gain.gain.value = 0;
     this.gainqsb.gain.value = 1;
@@ -582,12 +637,10 @@ class CWPlayer {
   }
   async playBoop() {
     if (this.recording) return;
-    else if (this.playing) {
-      this.stop();
-    } else if (!this.context) {
-      await this.initAudio();
-    }
+    if (this.playing) this.stop();
+    if (!this.context || this.context.state === 'closed') await this.initAudio();
     this.booping = true;
+    this.recoverAudio();
 
     // on stoppe le QSB
     this.scheduleQSB(true);
@@ -620,6 +673,8 @@ class CWPlayer {
   }
   stop(pause=false) {
     if (this.booping) return;
+    clearTimeout(this.clockTimer);
+    this.clockTimer = null;
     this.paused = pause;
     if (!pause) {
       this.curti = -1;
@@ -650,36 +705,27 @@ class CWPlayer {
     return this.stop(true);
   }
   async play(text) {
-    return new Promise(async res => {
-      if (this.playing || this.booping || this.recording) {
-        res();
-        return;
-      }
+    if (this.playing || this.booping || this.recording || this.starting) return;
+    this.starting = true;
+    try {
       if (typeof text === 'string') this.Text = text;
-      if (this.text.length == 0) {
-        res();
-        return;
-      }
-      this.onplayend = res;
-      if (!this.context) {
-        await this.initAudio();
-      }
-      if (this.starttime==0) {
-        this.totalpausetime = 0;
-        this.lastpausetime = this.starttime = this.context.currentTime+Number.EPSILON; // au premier coup -> après initaudio currentTime vaut 0
-      }
-      this.gain.gain.value = 0;
-      //this.gain.connect(this.context.destination);
-  
-      this.playing = true;
-      this.paused = false;
-      this.fireEvent('play');
-      this.schedule(this.lastpausetime-this.starttime-this.totalpausetime);
-      if (this.lastpausetime > 0) {
-        this.totalpausetime += (this.context.currentTime-this.lastpausetime);
-        this.lastpausetime = 0;
-      }
-    });
+      if (!this.text.length) return;
+      if (!this.context || this.context.state === 'closed') await this.initAudio();
+    } finally {
+      this.starting = false;
+    }
+    // A replacement context has its own clock. Rebase the saved playback position.
+    const position = this.CurrentTime;
+    this.starttime = this.context.currentTime - position;
+    this.totalpausetime = this.lastpausetime = 0;
+    this.gain.gain.value = 0;
+    this.playing = true;
+    this.paused = false;
+    this.recoverAudio();
+    const finished = new Promise(resolve => { this.onplayend = resolve; });
+    this.fireEvent('play');
+    this.schedule(position);
+    return finished;
   }
   async startStopWaiter() {
     let localTime = performance.now();
@@ -1450,6 +1496,10 @@ class MorsePlayer extends HTMLElement {
     }
   }
 
+  recoverAudio() {
+    this.cwplayer.recoverAudio();
+    for (const player of this.qrmgenerator.players) player.recoverAudio();
+  }
   async playBoop() { await this.cwplayer.playBoop(); }
   async play(text) {
     [...document.querySelectorAll(MorsePlayer.TAG)].forEach(ma => {
@@ -1642,13 +1692,6 @@ registerProcessor("NoiseGen", NoiseGen);
   constructor(context, options) {
     if (!context) throw new Error('NoiseGenerator : No AudioContext');
     this.context=context;
-    const nativeConnect = AudioNode.prototype.connect;
-    AudioNode.prototype.connect = function(dstNode, inputNum, outputNum){
-      if (dstNode instanceof NoiseGainNode) {
-        dstNode = dstNode.InputNode;
-      }
-      return nativeConnect.call(this, dstNode, inputNum, outputNum);
-    };
   }
   get InputNode() { return this.noise; }
   get OutputNode() { return this.noise; }

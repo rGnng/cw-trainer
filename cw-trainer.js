@@ -827,7 +827,9 @@ function initMorseTest() {
     playtest.textContent = 'Stop';
     if (!audioSettings.open) queueMicrotask(() => testplayer.stop());
   });
-  testplayer.addEventListener('stop', () => playtest.textContent = 'Play');
+  for (const event of ['stop', 'pause']) {
+    testplayer.addEventListener(event, () => playtest.textContent = 'Play');
+  }
   audioSettings.addEventListener('close', () => testplayer.stop());
   cwplayer.addEventListener('parameterchanged', name => {
     if (testplayer.Playing && name in cwplayer.configfields) testplayer[name] = cwplayer[name];
@@ -1232,8 +1234,7 @@ function initTransport() {
   });
   cwplayer.addEventListener('indexchanged', updateWordButtons);
   cwplayer.addEventListener('ended', () => showWord(player.wordStarts.length));
-  // Resume updates the audio clock just after dispatching play.
-  cwplayer.addEventListener('play', () => queueMicrotask(updateTransport));
+  cwplayer.addEventListener('play', updateTransport);
   cwplayer.addEventListener('pause', updateTransport);
   cwplayer.addEventListener('stop', updateTransport);
   cwplayer.addEventListener('parameterchanged', name => {
@@ -1256,6 +1257,13 @@ window.addEventListener("load", async () => {
     try { localStorage.setItem('cw-theme', dark ? 'dark' : 'light'); } catch {}
   });
   initTransport();
+  function recoverPlayback() {
+    cwplayer.recoverAudio();
+    testplayer.recoverAudio();
+  }
+  document.addEventListener('visibilitychange', recoverPlayback);
+  window.addEventListener('pageshow', recoverPlayback);
+  window.addEventListener('focus', recoverPlayback);
   // Keep the player's bindings and move its settings into the header dialog.
   audioFields.append(cwplayer.configzone.firstElementChild);
   initMorseTest();
